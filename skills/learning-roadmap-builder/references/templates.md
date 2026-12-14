@@ -164,12 +164,14 @@ Organized as **Labs numbered to match the Stages** in the notes. Each Lab declar
 > **Related notes:** [Week-NN-<Title>.md](Week-NN-<Title>.md)
 
 ## 🗺️ Lab Map
-| Lab | Type | Covers | Time | Tag |
-| :-: | :--- | :--- | :-: | :-: |
-| [Lab 1](#lab-1) | Guided Practice | [Stage 1](Week-NN-<Title>.md#stage-1) | 25m | |
-| [Lab 2](#lab-2) | Deliberate Drill A | [Stage 2](Week-NN-<Title>.md#stage-2) | 25m | `[MVW]` |
-| [Lab 3](#lab-3) | Deliberate Drill B | [Stage 3](Week-NN-<Title>.md#stage-3) | 30m | |
-| [Lab 4](#lab-4) | Transfer Challenge | Stages 1–3 | 45m | |
+*(Include the `State` column ONLY for stateful domains; omit for stateless domains.)*
+
+| Lab | Type | Covers | State *(stateful only)* | Time | Tag |
+| :-: | :--- | :--- | :--- | :-: | :-: |
+| [Lab 1](#lab-1) | Guided Practice | [Stage 1](Week-NN-<Title>.md#stage-1) | Standalone | 25m | |
+| [Lab 2](#lab-2) | Deliberate Drill A | [Stage 2](Week-NN-<Title>.md#stage-2) | Builds on Lab 1 *(or Standalone)* | 25m | `[MVW]` |
+| [Lab 3](#lab-3) | Deliberate Drill B | [Stage 3](Week-NN-<Title>.md#stage-3) | Builds on Lab 2 | 30m | |
+| [Lab 4](#lab-4) | Transfer Challenge | Stages 1–3 | Builds on Labs 1–3 | 45m | |
 
 ## 0. Prep & Setup *(Include ONLY if tools, materials, or cost apply; omit otherwise)*
 > **Cost / Safety note:** <only if applicable>
@@ -185,23 +187,36 @@ Organized as **Labs numbered to match the Stages** in the notes. Each Lab declar
 - **Goal:** ...
 - **Steps / Scaffold:** <worked walkthrough or structured template>
 - **Expected outcome:** <what good looks like>
+- **Pause / Cleanup (if stopping here — stateful/cloud only):** Keep <checkpoint, e.g. git commit or config file>; tear down <ephemeral/billable resource>.
 - **Next:** continue to [Stage 2](Week-NN-<Title>.md#stage-2) in the notes.
 
 <a id="lab-2"></a>
 ## Lab 2 `[MVW]` — Deliberate Drill A: <Targeted sub-skill>
 > **Covers:** [Stage 2 — <name>](Week-NN-<Title>.md#stage-2) | **Time:** 25 min
+
+<details>
+<summary>Fresh Start / Setup from scratch (open if starting cold or after cleanup — stateful domains only)</summary>
+
+- **Required state:** <1–2 lines describing expected files, running services, or prior lab artifacts>
+- **2–5 min bootstrap:** <minimal commands, starter snippet, or seed state to recreate the starting point from scratch>
+
+</details>
+
 - **Scenario (tailored to your context):** ...
 - **Task:** ...
 - **Target / Check:** ...
+- **Pause / Cleanup (if stopping here — stateful/cloud only):** Keep <checkpoint>; tear down <ephemeral/billable resource>.
 
 <a id="lab-3"></a>
 ## Lab 3 — Deliberate Drill B: <Targeted sub-skill>
-> **Covers:** [Stage 3 — <name>](Week-NN-<Title>.md#stage-3)
+> **Covers:** [Stage 3 — <name>](Week-NN-<Title>.md#stage-3) | **Time:** 30 min
+*(Include a collapsed `<details>` Fresh Start block here if Lab 3 depends on prior state or external setup, plus a 1-line `Pause / Cleanup` bullet if resource-holding; omit both for stateless domains.)*
 ...
 
 <a id="lab-4"></a>
 ## Lab 4 — Transfer Challenge (Unguided)
-> **Covers:** Stages 1–3 combined (plus earlier weeks in Phase 2+)
+> **Covers:** Stages 1–3 combined (plus earlier weeks in Phase 2+) | **Time:** 45 min
+*(Include a collapsed `<details>` Fresh Start block here if Lab 4 depends on prior state or external setup; omit for stateless domains.)*
 ### Scenario & Constraints
 <Realistic problem combining this week's skills without step-by-step instructions>
 
@@ -220,6 +235,8 @@ Organized as **Labs numbered to match the Stages** in the notes. Each Lab declar
 ### AI Critique / Roleplay Prompt *(For solo feedback)*
 > Copy & paste this prompt with your work into an AI assistant:
 > "Act as a strict <domain> coach. Evaluate my work below against the rubric above (<list criteria>). Return: (1) Score 1–3 per criterion, (2) Top 2 strengths, (3) Top 2 concrete improvements with examples, (4) One 10-minute follow-up drill."
+
+- **Pause / Cleanup (if stopping here — stateful/cloud only):** Keep <final artifact/checkpoint>; tear down <ephemeral/billable resource>.
 
 ---
 
@@ -240,6 +257,9 @@ Rules:
 - Lab count equals Stage count; Lab *k* covers Stage *k*, and the last Lab is the Transfer Challenge.
 - Exactly one Lab carries `[MVW]`.
 - The Transfer Challenge's rubric and AI Critique Prompt live inside the last Lab.
+- **Stateful domains** (Technical, Cloud, Data, multi-file Creative): include the `State` column (`Standalone` / `Builds on Lab k-1`) in `## Lab Map`; add a collapsed `<details>` Fresh Start block (1–2 lines of required state + 2–5 min bootstrap recipe) to any Lab that depends on prior state or external setup; end resource-holding, cloud, or paid-tier Labs with a 1-line `Pause / Cleanup` bullet naming what checkpoint to keep and what ephemeral resources to tear down.
+- **`[MVW]` cold-start rule**: the `[MVW]` Lab must always be executable cold without completing earlier Labs in the same week — if `[MVW]` is Lab 2 or later in a stateful week, design it as `Standalone` or include a self-contained Fresh Start `<details>` block.
+- **Stateless domains** (pure exam drills, flashcards, isolated speaking drills, standalone teardowns): omit the `State` column, Fresh Start `<details>` blocks, per-lab `Pause / Cleanup` lines, `## 0. Prep & Setup`, and `## Cleanup`.
 
 ---
 ## 4. Final-Phase Variants (Choose Matching Track)

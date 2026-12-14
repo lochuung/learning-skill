@@ -18,3 +18,5 @@ __pycache__/
 # Local scratch / temporary study outputs
 *.tmp
 *.log
+
+openspec/

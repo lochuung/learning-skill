@@ -22,7 +22,7 @@ The weekly notes are split into **3–4 Stages** (Vietnamese: *Chặng*). Parts 
 | Stage 2 … N-1 | Lab 2 … N-1 | One Deliberate Drill each (exactly one tagged `[MVW]`) |
 | Stage N (Integrate) | Lab N | Transfer Challenge (+ rubric, AI critique prompt) |
 
-Rules: Lab *k* covers Stage *k* (1:1). Use explicit `<a id="lab-k"></a>` / `<a id="stage-k"></a>` anchors and link both directions. Each Lab opens with `Covers: Stage k`; each Stage closes with `🧪 Next: Lab k` (time, what it proves, done-when). Warm-Up Retrieval stays before Lab 1 and has no Stage.
+Rules: Lab *k* covers Stage *k* (1:1). Use explicit `<a id="lab-k"></a>` / `<a id="stage-k"></a>` anchors and link both directions. Each Lab opens with `Covers: Stage k`; each Stage closes with `🧪 Next: Lab k` (time, what it proves, done-when). Warm-Up Retrieval stays before Lab 1 and has no Stage. For **stateful domains** (e.g., Technical, Cloud, Data, multi-file Creative), declare each Lab's dependency (`Standalone` vs `Builds on Lab k-1`) in the `State` column of `## Lab Map`, include a collapsed `<details>` Fresh Start block (1–2 lines of required state + 2–5 min bootstrap recipe) on any Lab that depends on prior state or external environment setup so continuous sessions stay uncluttered while returning learners can cold-start, and end resource-holding Labs with a 1-line `Pause / Cleanup` cue; for **stateless domains**, omit per-lab state labels unless a specific Lab requires prior artifacts (see [templates.md](./templates.md)).
 
 ## 2. Domain-Native Practice Menu
 
@@ -40,7 +40,7 @@ Pick exercises that match the learner's **Domain Archetype** — never force IT 
 ## 3. Adapting Practice to Learner Profile
 
 ### By Session Rhythm
-- **Daily micro-sessions (20–30 min/day)**: One Stage + its Lab per day (e.g. Mon: Warm-up + Stage 1 + Lab 1; Tue–Wed: Stage 2–3 + Lab 2–3; Thu: Stage 4 + Transfer Challenge; Fri: Active Recall Check + Review).
+- **Daily micro-sessions (20–30 min/day)**: One Stage + its Lab per day (e.g. Mon: Warm-up + Stage 1 + Lab 1; Tue–Wed: Stage 2–3 + Lab 2–3; Thu: Stage 4 + Transfer Challenge; Fri: Active Recall Check + Review). In stateful domains, learners splitting a week across multiple days rely on per-lab `Pause / Cleanup` cues and collapsed `<details>` Fresh Start blocks to pause and cold-resume cleanly.
 - **Weekday evenings (1h × 3–4)**: Group into 3–4 focused sessions (Understand + Guided → Drills → Challenge + Reflect).
 - **Weekend deep blocks (2–3h × 2)**: Block 1 = Stages 1–3 with Labs 1–3 back to back; Block 2 = Stage 4 + Transfer Challenge + Active Recall Check.
 
@@ -52,7 +52,7 @@ Pick exercises that match the learner's **Domain Archetype** — never force IT 
 ### By Constraints
 - **Zero budget**: Use only free tools, open datasets, free tiers, paper/pen, phone recorder, or AI roleplay. Flag any optional paid resource clearly.
 - **Solo learner (no mentor/peer)**: Always include a copy-pasteable **AI Critique / Roleplay Prompt** in the practice file so the learner can get instant, rubric-based feedback.
-- **Busy week (Minimum Viable Week)**: Mark exactly **1 core drill** with `[MVW]` so the learner knows the single highest-leverage exercise to complete when short on time.
+- **Busy week (Minimum Viable Week)**: Mark exactly **1 core drill** with `[MVW]` so the learner knows the single highest-leverage exercise to complete when short on time. **Standalone / Cold-Start MVW Guarantee:** the `[MVW]` Lab MUST always be executable cold without requiring earlier Labs in the same week; when `[MVW]` is placed on Lab 2 or later in a stateful domain, it must either be designed as `Standalone` or include a self-contained Fresh Start `<details>` block that sets up all prerequisites independently.
 
 ## 4. Observable Rubric & AI Critique Prompt Pattern
 
@@ -69,3 +69,8 @@ For any open-ended practice (writing, speaking, design, business, architecture, 
 - **Environment Setup & Prerequisites**: Technical, creative software, or physical equipment/space. Skip for pure reading/thinking topics.
 - **Cost Warning & Resource Cleanup**: Cloud, paid APIs, or consumable materials. Omit completely for free/non-cloud domains.
 - **Safety / Warm-up**: Physical skills, fitness, instruments.
+- **Per-Lab State, Fresh Start & Pause/Cleanup (Stateful domains only)**: For domains with persistent environment, cloud, running container, or multi-file artifact state (aligned with [templates.md](./templates.md)):
+  - Add the `State` column (`Standalone` vs `Builds on Lab k-1`) to `## Lab Map`.
+  - Add a collapsed `<details><summary>Fresh Start / Setup from scratch ...</summary>` block immediately below Lab *k*'s `Covers:` line whenever Lab *k* depends on prior state or external setup, containing 1–2 lines of required pre-existing state and a 2–5 minute bootstrap recipe (commands, starter snippet, or seed state).
+  - End cloud, paid-tier, or resource-holding Labs with a 1-line `Pause / Cleanup (if stopping here)` cue stating what checkpoint to keep (e.g., git commit or config file) and what temporary resources to tear down before the next session, complementing bottom `## Cleanup`.
+- **Strict Stateless Omission**: For domains without persistent environment or artifact state (e.g., pure exam question drills, SRS/flashcard sets, isolated speaking drills, standalone analytical teardowns), strictly omit the `State` column, Fresh Start `<details>` blocks, and per-lab `Pause / Cleanup` lines (along with `## 0. Prep & Setup` and `## Cleanup`) so the practice file stays focused and concise.

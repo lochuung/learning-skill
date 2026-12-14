@@ -1,0 +1,1362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Active Recall Quiz</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f6f7fb;
+      --surface: #ffffff;
+      --surface-muted: #f0f2f7;
+      --border: #d8dee9;
+      --text: #182030;
+      --text-muted: #5a6578;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-soft: rgba(37, 99, 235, 0.12);
+      --success: #15803d;
+      --success-soft: rgba(21, 128, 61, 0.12);
+      --warn: #b45309;
+      --warn-soft: rgba(180, 83, 9, 0.14);
+      --danger: #b91c1c;
+      --danger-soft: rgba(185, 28, 28, 0.12);
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+      --radius: 12px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f141e;
+        --surface: #171e2c;
+        --surface-muted: #1f293b;
+        --border: #2e3b52;
+        --text: #e6ecf5;
+        --text-muted: #9aa7bd;
+        --accent: #60a5fa;
+        --accent-hover: #3b82f6;
+        --accent-soft: rgba(96, 165, 250, 0.16);
+        --success: #4ade80;
+        --success-soft: rgba(74, 222, 128, 0.14);
+        --warn: #fbbf24;
+        --warn-soft: rgba(251, 191, 36, 0.16);
+        --danger: #f87171;
+        --danger-soft: rgba(248, 113, 113, 0.16);
+        --shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 24px 16px 48px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-shell {
+      max-width: 760px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 20px 22px;
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .quiz-title {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 6px;
+      color: var(--text-muted);
+      font-size: 0.875rem;
+    }
+
+    .timer-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 0.95rem;
+      font-weight: 600;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .timer-pill.warning {
+      color: var(--danger);
+      background: var(--danger-soft);
+      border-color: var(--danger);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--surface-muted);
+      overflow: hidden;
+      margin-top: 14px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 180ms ease;
+    }
+
+    .pill-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 14px;
+    }
+
+    .nav-pill {
+      min-width: 34px;
+      height: 32px;
+      padding: 0 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      color: var(--text);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .nav-pill.answered {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .nav-pill.current {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+
+    .topic-badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: var(--accent-soft);
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+
+    .question-type-label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-left: 8px;
+    }
+
+    .prompt-text {
+      margin: 0 0 16px;
+      font-size: 1.06rem;
+      font-weight: 500;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .option-btn {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      width: 100%;
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      color: var(--text);
+      font-size: 0.96rem;
+      line-height: 1.45;
+      cursor: pointer;
+      transition: border-color 120ms ease, background 120ms ease;
+    }
+
+    .option-btn:hover {
+      border-color: var(--accent);
+    }
+
+    .option-btn.selected {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .option-key {
+      flex-shrink: 0;
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .option-btn.selected .option-key {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .response-textarea {
+      width: 100%;
+      min-height: 120px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 0.97rem;
+      line-height: 1.5;
+      resize: vertical;
+    }
+
+    .response-textarea:focus {
+      outline: 2px solid var(--accent);
+      border-color: var(--accent);
+    }
+
+    .confidence-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .confidence-label {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .chip-btn {
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      color: var(--text);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .chip-btn.active-sure {
+      background: var(--success-soft);
+      border-color: var(--success);
+      color: var(--success);
+    }
+
+    .chip-btn.active-guessed {
+      background: var(--warn-soft);
+      border-color: var(--warn);
+      color: var(--warn);
+    }
+
+    .actions-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn {
+      padding: 10px 16px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.93rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .flashcard-surface {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface-muted);
+      padding: 28px 22px;
+      min-height: 210px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 14px;
+      cursor: pointer;
+      user-select: text;
+    }
+
+    .flashcard-side-tag {
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .flashcard-text {
+      margin: 0;
+      font-size: 1.12rem;
+      font-weight: 500;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .flashcard-back {
+      margin-top: 8px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .hint-box {
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--warn-soft);
+      color: var(--text);
+      font-size: 0.92rem;
+      white-space: pre-wrap;
+    }
+
+    .rating-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .rate-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 10px 8px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      color: var(--text);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .rate-btn kbd {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      padding: 1px 6px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+    }
+
+    .rate-btn.selected {
+      outline: 2px solid var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .banner {
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      font-size: 0.92rem;
+    }
+
+    .banner.success {
+      background: var(--success-soft);
+      border-color: var(--success);
+    }
+
+    .banner.warn {
+      background: var(--warn-soft);
+      border-color: var(--warn);
+    }
+
+    .banner.danger {
+      background: var(--danger-soft);
+      border-color: var(--danger);
+    }
+
+    .json-output {
+      width: 100%;
+      max-height: 280px;
+      overflow: auto;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      line-height: 1.45;
+      white-space: pre;
+    }
+
+    .shortcut-hint {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 10px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 600px) {
+      .card {
+        padding: 16px;
+      }
+      .rating-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+  </style>
+</head>
+<body>
+  <main id="app" class="app-shell">
+    <section class="card">
+      <p id="loading-msg">Loading quiz...</p>
+    </section>
+  </main>
+
+  <script id="quiz-data" type="application/json">__QUIZ_BOOTSTRAP_JSON__</script>
+  <script>
+    (function () {
+      "use strict";
+
+      const I18N = {
+        en: {
+          questionOf: "Question {x} of {n}",
+          cardOf: "Card {x} of {n}",
+          answeredCount: "{k}/{n} answered",
+          ratedCount: "{k}/{n} rated",
+          timeLeft: "Time left",
+          elapsed: "Elapsed",
+          prev: "Previous",
+          next: "Next",
+          submitQuiz: "Submit Quiz",
+          submitDeck: "Submit Ratings",
+          confidenceLabel: "Confidence:",
+          sure: "Sure",
+          guessed: "Guessed",
+          idkOption: "I don't know / Chưa chắc",
+          typePlaceholder: "Type your answer from memory...",
+          scenarioPlaceholder: "Write your diagnosis, reasoning, and decision...",
+          mcqLabel: "Multiple Choice",
+          shortLabel: "Short Answer",
+          scenarioLabel: "Scenario",
+          frontLabel: "Front (Prompt)",
+          backLabel: "Back (Answer)",
+          showHint: "Show Hint",
+          hideHint: "Hide Hint",
+          flipCard: "Flip Card (Space)",
+          clickToFlip: "Click card or press Space to reveal answer",
+          again: "Again",
+          hard: "Hard",
+          good: "Good",
+          easy: "Easy",
+          allRatedTitle: "All cards rated",
+          allRatedBody: "Review any card above or submit your ratings batch to schedule spaced reviews.",
+          submitting: "Submitting results...",
+          submittedTitle: "Session Submitted",
+          submittedBody: "Your responses were sent to your AI Agent. Grading, distractor explanations, and spaced-review scheduling stay closed-book until you return to the chat.",
+          offlineBanner: "Offline mode: copy or download your result JSON and paste it back to your AI Agent.",
+          fallbackBanner: "Could not reach the local callback server ({reason}). Your responses are safe — copy or download your result JSON below.",
+          copyJson: "Copy Result JSON",
+          copied: "Copied!",
+          downloadJson: "Download result.json",
+          retrySubmit: "Retry Submit",
+          backToEdit: "Back to Review",
+          shortcutMock: "Shortcuts: 1–9 select MCQ option · Alt+Left/Right navigate",
+          shortcutCards: "Shortcuts: Space flip card · 1 Again · 2 Hard · 3 Good · 4 Easy",
+          invalidBootstrap: "Quiz data is missing or invalid. Generate this page using quiz_cli.py."
+        },
+        vi: {
+          questionOf: "Câu {x} / {n}",
+          cardOf: "Thẻ {x} / {n}",
+          answeredCount: "Đã trả lời {k}/{n}",
+          ratedCount: "Đã chấm {k}/{n}",
+          timeLeft: "Còn lại",
+          elapsed: "Thời gian",
+          prev: "Câu trước",
+          next: "Câu tiếp",
+          submitQuiz: "Nộp bài",
+          submitDeck: "Nộp kết quả",
+          confidenceLabel: "Mức độ chắc chắn:",
+          sure: "Chắc chắn (Sure)",
+          guessed: "Đoán (Guessed)",
+          idkOption: "I don't know / Chưa chắc",
+          typePlaceholder: "Tự nhớ lại và nhập câu trả lời...",
+          scenarioPlaceholder: "Nêu phân tích, lập luận và phương án xử lý...",
+          mcqLabel: "Trắc nghiệm",
+          shortLabel: "Trả lời ngắn",
+          scenarioLabel: "Tình huống",
+          frontLabel: "Mặt trước (Câu hỏi)",
+          backLabel: "Mặt sau (Đáp án)",
+          showHint: "Xem gợi ý",
+          hideHint: "Ẩn gợi ý",
+          flipCard: "Lật thẻ (Space)",
+          clickToFlip: "Nhấp vào thẻ hoặc nhấn Space để xem đáp án",
+          again: "Again (1d)",
+          hard: "Hard (3d)",
+          good: "Good (7d)",
+          easy: "Easy (30d)",
+          allRatedTitle: "Đã hoàn thành tất cả thẻ",
+          allRatedBody: "Bạn có thể chọn lại thẻ ở trên để sửa hoặc nhấn Nộp kết quả để lên lịch ôn tập.",
+          submitting: "Đang gửi kết quả...",
+          submittedTitle: "Đã nộp bài thành công",
+          submittedBody: "Kết quả đã được gửi về AI Agent. Phần chấm điểm, giải thích đáp án nhiễu và lịch ôn tập sẽ hiển thị trong cuộc trò chuyện.",
+          offlineBanner: "Chế độ ngoại tuyến: hãy sao chép hoặc tải file JSON kết quả và gửi lại cho AI Agent.",
+          fallbackBanner: "Không thể gửi tới máy chủ cục bộ ({reason}). Dữ liệu vẫn an toàn — hãy sao chép hoặc tải file JSON bên dưới.",
+          copyJson: "Sao chép JSON kết quả",
+          copied: "Đã sao chép!",
+          downloadJson: "Tải result.json",
+          retrySubmit: "Thử gửi lại",
+          backToEdit: "Quay lại chỉnh sửa",
+          shortcutMock: "Phím tắt: 1–9 chọn đáp án trắc nghiệm · Alt+Trái/Phải chuyển câu",
+          shortcutCards: "Phím tắt: Space lật thẻ · 1 Again · 2 Hard · 3 Good · 4 Easy",
+          invalidBootstrap: "Thiếu dữ liệu bài kiểm tra hợp lệ. Hãy tạo trang bằng quiz_cli.py."
+        }
+      };
+
+      const appEl = document.getElementById("app");
+      const rawDataEl = document.getElementById("quiz-data");
+      let bootstrap = null;
+      try {
+        bootstrap = JSON.parse(rawDataEl ? rawDataEl.textContent : "");
+      } catch (err) {
+        renderError(I18N.en.invalidBootstrap);
+        return;
+      }
+
+      if (!bootstrap || !bootstrap.quiz || !bootstrap.quiz.mode) {
+        renderError(I18N.en.invalidBootstrap);
+        return;
+      }
+
+      const quiz = bootstrap.quiz;
+      const lang = quiz.language === "vi" ? "vi" : "en";
+      const t = function (key, vars) {
+        let str = (I18N[lang] && I18N[lang][key]) || I18N.en[key] || key;
+        if (vars) {
+          Object.keys(vars).forEach(function (k) {
+            str = str.replace("{" + k + "}", String(vars[k]));
+          });
+        }
+        return str;
+      };
+
+      document.title = quiz.title || "Active Recall Quiz";
+
+      const items = quiz.mode === "flashcards" ? (quiz.cards || []) : (quiz.questions || []);
+      if (!Array.isArray(items) || items.length === 0) {
+        renderError(t("invalidBootstrap"));
+        return;
+      }
+
+      const state = {
+        currentIndex: 0,
+        sessionStartMs: Date.now(),
+        activeIndex: 0,
+        activeStartMs: document.hidden ? null : Date.now(),
+        timeSpentMs: items.map(function () { return 0; }),
+        answers: items.map(function () { return null; }),
+        confidence: items.map(function () { return null; }),
+        flipped: items.map(function () { return false; }),
+        hintOpen: items.map(function () { return false; }),
+        ratings: items.map(function () { return null; }),
+        dirty: false,
+        deliverySatisfied: false,
+        isSubmitting: false,
+        view: "active", // "active" | "submitted" | "fallback"
+        lastResult: null,
+        fallbackReason: null,
+        autoSubmitted: false
+      };
+
+      function flushActiveItemTime() {
+        if (state.view !== "active") {
+          state.activeStartMs = null;
+          return;
+        }
+        if (state.activeStartMs !== null) {
+          const delta = Math.max(0, Date.now() - state.activeStartMs);
+          state.timeSpentMs[state.activeIndex] += delta;
+          state.activeStartMs = document.hidden ? null : Date.now();
+        }
+      }
+
+      function switchIndex(newIndex) {
+        if (newIndex < 0 || newIndex >= items.length) return;
+        flushActiveItemTime();
+        state.currentIndex = newIndex;
+        state.activeIndex = newIndex;
+        state.activeStartMs = document.hidden ? null : Date.now();
+        render();
+      }
+
+      function markDirty() {
+        state.dirty = true;
+      }
+
+      document.addEventListener("visibilitychange", function () {
+        if (document.hidden) {
+          flushActiveItemTime();
+        } else if (state.view === "active") {
+          state.activeStartMs = Date.now();
+        }
+      });
+
+      window.addEventListener("beforeunload", function (e) {
+        if (state.dirty && !state.deliverySatisfied) {
+          e.preventDefault();
+          e.returnValue = "";
+        }
+      });
+
+      function formatDuration(totalSeconds) {
+        const clamped = Math.max(0, Math.floor(totalSeconds));
+        const mins = Math.floor(clamped / 60);
+        const secs = clamped % 60;
+        return String(mins).padStart(2, "0") + ":" + String(secs).padStart(2, "0");
+      }
+
+      function getElapsedSeconds() {
+        return Math.floor((Date.now() - state.sessionStartMs) / 1000);
+      }
+
+      function getRemainingSeconds() {
+        if (!quiz.time_limit_seconds) return null;
+        return Math.max(0, quiz.time_limit_seconds - getElapsedSeconds());
+      }
+
+      function buildResultPayload() {
+        flushActiveItemTime();
+        const totalTimeMs = Math.max(0, Date.now() - state.sessionStartMs);
+        const base = {
+          session_id: quiz.session_id,
+          mode: quiz.mode,
+          submitted_at: new Date().toISOString(),
+          total_time_ms: totalTimeMs
+        };
+
+        if (quiz.mode === "mini_mock") {
+          base.responses = items.map(function (q, idx) {
+            let ans = state.answers[idx];
+            if (typeof ans === "string") {
+              ans = ans.trim() === "" ? null : ans.trim();
+            } else {
+              ans = null;
+            }
+            const conf = q.allow_confidence === false ? null : state.confidence[idx];
+            return {
+              id: q.id,
+              answer: ans,
+              confidence: conf,
+              time_spent_ms: Math.round(state.timeSpentMs[idx])
+            };
+          });
+        } else {
+          base.ratings = items.map(function (card, idx) {
+            return {
+              id: card.id,
+              rating: state.ratings[idx] || "again",
+              time_spent_ms: Math.round(state.timeSpentMs[idx])
+            };
+          });
+        }
+        return base;
+      }
+
+      async function submitSession() {
+        if (state.isSubmitting) return;
+        const result = buildResultPayload();
+        state.lastResult = result;
+
+        if (bootstrap.submitMode === "offline") {
+          state.view = "fallback";
+          state.fallbackReason = null;
+          render();
+          return;
+        }
+
+        state.isSubmitting = true;
+        render();
+
+        try {
+          const headers = { "Content-Type": "application/json" };
+          if (bootstrap.token) {
+            headers["X-Session-Token"] = bootstrap.token;
+          }
+          const resp = await fetch(bootstrap.submitUrl || "/submit", {
+            method: "POST",
+            headers: headers,
+            body: JSON.stringify(result)
+          });
+          if (!resp.ok) {
+            throw new Error("HTTP " + resp.status);
+          }
+          state.deliverySatisfied = true;
+          state.view = "submitted";
+        } catch (err) {
+          state.view = "fallback";
+          state.fallbackReason = err && err.message ? err.message : "Network error";
+        } finally {
+          state.isSubmitting = false;
+          render();
+        }
+      }
+
+      function el(tag, className, text) {
+        const node = document.createElement(tag);
+        if (className) node.className = className;
+        if (text !== undefined && text !== null) node.textContent = text;
+        return node;
+      }
+
+      function renderError(message) {
+        appEl.replaceChildren();
+        const card = el("section", "card");
+        card.appendChild(el("div", "banner danger", message));
+        appEl.appendChild(card);
+      }
+
+      let timerNode = null;
+      function updateTimerDisplay() {
+        if (!timerNode) return;
+        if (quiz.mode === "mini_mock" && quiz.time_limit_seconds) {
+          const remaining = getRemainingSeconds();
+          timerNode.textContent = t("timeLeft") + ": " + formatDuration(remaining);
+          if (remaining <= 60) {
+            timerNode.classList.add("warning");
+          } else {
+            timerNode.classList.remove("warning");
+          }
+          if (remaining <= 0 && state.view === "active" && !state.autoSubmitted) {
+            state.autoSubmitted = true;
+            submitSession();
+          }
+        } else {
+          timerNode.textContent = t("elapsed") + ": " + formatDuration(getElapsedSeconds());
+        }
+      }
+
+      setInterval(function () {
+        if (state.view === "active") {
+          updateTimerDisplay();
+        }
+      }, 500);
+
+      function getCompletedCount() {
+        if (quiz.mode === "flashcards") {
+          return state.ratings.filter(Boolean).length;
+        }
+        return state.answers.filter(function (a) {
+          return typeof a === "string" && a.trim() !== "";
+        }).length;
+      }
+
+      function renderHeader() {
+        const card = el("section", "card");
+        const top = el("div", "header-top");
+        const left = el("div");
+        left.appendChild(el("h1", "quiz-title", quiz.title));
+
+        const completed = getCompletedCount();
+        const meta = el("div", "meta-row");
+        const posText = quiz.mode === "flashcards"
+          ? t("cardOf", { x: state.currentIndex + 1, n: items.length })
+          : t("questionOf", { x: state.currentIndex + 1, n: items.length });
+        const countText = quiz.mode === "flashcards"
+          ? t("ratedCount", { k: completed, n: items.length })
+          : t("answeredCount", { k: completed, n: items.length });
+        meta.appendChild(el("span", "", posText + " · " + countText));
+        left.appendChild(meta);
+        top.appendChild(left);
+
+        timerNode = el("div", "timer-pill");
+        updateTimerDisplay();
+        top.appendChild(timerNode);
+        card.appendChild(top);
+
+        const track = el("div", "progress-track");
+        const fill = el("div", "progress-fill");
+        fill.style.width = Math.round((completed / items.length) * 100) + "%";
+        track.appendChild(fill);
+        card.appendChild(track);
+
+        const nav = el("div", "pill-nav");
+        items.forEach(function (_, idx) {
+          const pill = el("button", "nav-pill", String(idx + 1));
+          pill.type = "button";
+          const isDone = quiz.mode === "flashcards"
+            ? Boolean(state.ratings[idx])
+            : (typeof state.answers[idx] === "string" && state.answers[idx].trim() !== "");
+          if (isDone) pill.classList.add("answered");
+          if (idx === state.currentIndex) pill.classList.add("current");
+          pill.addEventListener("click", function () {
+            switchIndex(idx);
+          });
+          nav.appendChild(pill);
+        });
+        card.appendChild(nav);
+        return card;
+      }
+
+      function getMcqOptions(q) {
+        const opts = Array.isArray(q.options) ? q.options.slice() : [];
+        if (q.allow_idk) {
+          const idk = t("idkOption");
+          if (opts.indexOf(idk) === -1) opts.push(idk);
+        }
+        return opts;
+      }
+
+      function renderMiniMockActive() {
+        const q = items[state.currentIndex];
+        const card = el("section", "card");
+
+        const badgeRow = el("div");
+        if (q.topic) {
+          badgeRow.appendChild(el("span", "topic-badge", q.topic));
+        }
+        const typeKey = q.type === "mcq" ? "mcqLabel" : (q.type === "scenario" ? "scenarioLabel" : "shortLabel");
+        badgeRow.appendChild(el("span", "question-type-label", t(typeKey)));
+        card.appendChild(badgeRow);
+
+        card.appendChild(el("p", "prompt-text", q.prompt));
+
+        if (q.type === "mcq") {
+          const list = el("div", "options-list");
+          const opts = getMcqOptions(q);
+          opts.forEach(function (optText, idx) {
+            const btn = el("button", "option-btn");
+            btn.type = "button";
+            if (state.answers[state.currentIndex] === optText) {
+              btn.classList.add("selected");
+            }
+            btn.appendChild(el("span", "option-key", String(idx + 1)));
+            btn.appendChild(el("span", "", optText));
+            btn.addEventListener("click", function () {
+              markDirty();
+              state.answers[state.currentIndex] = optText;
+              render();
+            });
+            list.appendChild(btn);
+          });
+          card.appendChild(list);
+        } else {
+          const textarea = el("textarea", "response-textarea");
+          textarea.rows = q.type === "scenario" ? 7 : 5;
+          textarea.placeholder = q.type === "scenario" ? t("scenarioPlaceholder") : t("typePlaceholder");
+          textarea.value = state.answers[state.currentIndex] || "";
+          textarea.addEventListener("input", function (e) {
+            markDirty();
+            state.answers[state.currentIndex] = e.target.value;
+          });
+          card.appendChild(textarea);
+        }
+
+        if (q.allow_confidence !== false) {
+          const confRow = el("div", "confidence-row");
+          confRow.appendChild(el("span", "confidence-label", t("confidenceLabel")));
+
+          const sureBtn = el("button", "chip-btn", t("sure"));
+          sureBtn.type = "button";
+          if (state.confidence[state.currentIndex] === "sure") sureBtn.classList.add("active-sure");
+          sureBtn.addEventListener("click", function () {
+            markDirty();
+            state.confidence[state.currentIndex] = state.confidence[state.currentIndex] === "sure" ? null : "sure";
+            render();
+          });
+
+          const guessBtn = el("button", "chip-btn", t("guessed"));
+          guessBtn.type = "button";
+          if (state.confidence[state.currentIndex] === "guessed") guessBtn.classList.add("active-guessed");
+          guessBtn.addEventListener("click", function () {
+            markDirty();
+            state.confidence[state.currentIndex] = state.confidence[state.currentIndex] === "guessed" ? null : "guessed";
+            render();
+          });
+
+          confRow.appendChild(sureBtn);
+          confRow.appendChild(guessBtn);
+          card.appendChild(confRow);
+        }
+
+        card.appendChild(el("div", "shortcut-hint", t("shortcutMock")));
+
+        const footer = el("section", "card");
+        const bar = el("div", "actions-bar");
+        const navBtns = el("div", "btn-group");
+
+        const prevBtn = el("button", "btn", t("prev"));
+        prevBtn.type = "button";
+        prevBtn.disabled = state.currentIndex === 0 || state.isSubmitting;
+        prevBtn.addEventListener("click", function () {
+          switchIndex(state.currentIndex - 1);
+        });
+
+        const nextBtn = el("button", "btn", t("next"));
+        nextBtn.type = "button";
+        nextBtn.disabled = state.currentIndex === items.length - 1 || state.isSubmitting;
+        nextBtn.addEventListener("click", function () {
+          switchIndex(state.currentIndex + 1);
+        });
+
+        navBtns.appendChild(prevBtn);
+        navBtns.appendChild(nextBtn);
+        bar.appendChild(navBtns);
+
+        const submitBtn = el("button", "btn btn-primary", state.isSubmitting ? t("submitting") : t("submitQuiz"));
+        submitBtn.type = "button";
+        submitBtn.disabled = state.isSubmitting;
+        submitBtn.addEventListener("click", submitSession);
+        bar.appendChild(submitBtn);
+        footer.appendChild(bar);
+
+        appEl.appendChild(card);
+        appEl.appendChild(footer);
+      }
+
+      function applyCardRating(ratingValue) {
+        const idx = state.currentIndex;
+        markDirty();
+        state.flipped[idx] = true;
+        state.ratings[idx] = ratingValue;
+
+        let nextUnrated = -1;
+        for (let i = idx + 1; i < items.length; i++) {
+          if (!state.ratings[i]) {
+            nextUnrated = i;
+            break;
+          }
+        }
+        if (nextUnrated === -1) {
+          for (let i = 0; i < idx; i++) {
+            if (!state.ratings[i]) {
+              nextUnrated = i;
+              break;
+            }
+          }
+        }
+
+        if (nextUnrated !== -1) {
+          switchIndex(nextUnrated);
+        } else {
+          render();
+        }
+      }
+
+      function renderFlashcardsActive() {
+        const c = items[state.currentIndex];
+        const isFlipped = state.flipped[state.currentIndex];
+        const allRated = state.ratings.every(Boolean);
+
+        const card = el("section", "card");
+        if (c.topic) {
+          card.appendChild(el("span", "topic-badge", c.topic));
+        }
+
+        const surface = el("div", "flashcard-surface");
+        surface.setAttribute("role", "button");
+        surface.setAttribute("tabindex", "0");
+        surface.addEventListener("click", function (e) {
+          if (e.target && e.target.closest && e.target.closest("button")) return;
+          markDirty();
+          state.flipped[state.currentIndex] = !state.flipped[state.currentIndex];
+          render();
+        });
+
+        surface.appendChild(el("div", "flashcard-side-tag", t("frontLabel")));
+        surface.appendChild(el("p", "flashcard-text", c.front));
+
+        if (c.hint) {
+          const hintWrap = el("div");
+          const hintBtn = el("button", "chip-btn", state.hintOpen[state.currentIndex] ? t("hideHint") : t("showHint"));
+          hintBtn.type = "button";
+          hintBtn.addEventListener("click", function (e) {
+            e.stopPropagation();
+            markDirty();
+            state.hintOpen[state.currentIndex] = !state.hintOpen[state.currentIndex];
+            render();
+          });
+          hintWrap.appendChild(hintBtn);
+          if (state.hintOpen[state.currentIndex]) {
+            const box = el("div", "hint-box", c.hint);
+            box.style.marginTop = "8px";
+            hintWrap.appendChild(box);
+          }
+          surface.appendChild(hintWrap);
+        }
+
+        if (isFlipped) {
+          const backWrap = el("div", "flashcard-back");
+          backWrap.appendChild(el("div", "flashcard-side-tag", t("backLabel")));
+          backWrap.appendChild(el("p", "flashcard-text", c.back));
+          surface.appendChild(backWrap);
+        } else {
+          surface.appendChild(el("div", "shortcut-hint", t("clickToFlip")));
+        }
+
+        card.appendChild(surface);
+
+        if (!isFlipped) {
+          const flipRow = el("div", "btn-group");
+          flipRow.style.marginTop = "14px";
+          const flipBtn = el("button", "btn btn-primary", t("flipCard"));
+          flipBtn.type = "button";
+          flipBtn.addEventListener("click", function () {
+            markDirty();
+            state.flipped[state.currentIndex] = true;
+            render();
+          });
+          flipRow.appendChild(flipBtn);
+          card.appendChild(flipRow);
+        } else {
+          const grid = el("div", "rating-grid");
+          const ratings = [
+            { value: "again", key: "1", label: t("again") },
+            { value: "hard", key: "2", label: t("hard") },
+            { value: "good", key: "3", label: t("good") },
+            { value: "easy", key: "4", label: t("easy") }
+          ];
+          ratings.forEach(function (r) {
+            const rBtn = el("button", "rate-btn");
+            rBtn.type = "button";
+            if (state.ratings[state.currentIndex] === r.value) {
+              rBtn.classList.add("selected");
+            }
+            rBtn.appendChild(el("kbd", "", r.key));
+            rBtn.appendChild(el("span", "", r.label));
+            rBtn.addEventListener("click", function () {
+              applyCardRating(r.value);
+            });
+            grid.appendChild(rBtn);
+          });
+          card.appendChild(grid);
+        }
+
+        card.appendChild(el("div", "shortcut-hint", t("shortcutCards")));
+
+        const footer = el("section", "card");
+        if (allRated) {
+          const counts = { again: 0, hard: 0, good: 0, easy: 0 };
+          state.ratings.forEach(function (r) { if (r) counts[r] += 1; });
+          const summary = el("div", "banner success");
+          summary.style.marginBottom = "12px";
+          summary.appendChild(el("strong", "", t("allRatedTitle") + ": "));
+          summary.appendChild(
+            el(
+              "span",
+              "",
+              t("allRatedBody") +
+                " (Again: " + counts.again +
+                " · Hard: " + counts.hard +
+                " · Good: " + counts.good +
+                " · Easy: " + counts.easy + ")"
+            )
+          );
+          footer.appendChild(summary);
+        }
+
+        const bar = el("div", "actions-bar");
+        const navBtns = el("div", "btn-group");
+        const prevBtn = el("button", "btn", t("prev"));
+        prevBtn.type = "button";
+        prevBtn.disabled = state.currentIndex === 0 || state.isSubmitting;
+        prevBtn.addEventListener("click", function () {
+          switchIndex(state.currentIndex - 1);
+        });
+
+        const nextBtn = el("button", "btn", t("next"));
+        nextBtn.type = "button";
+        nextBtn.disabled = state.currentIndex === items.length - 1 || state.isSubmitting;
+        nextBtn.addEventListener("click", function () {
+          switchIndex(state.currentIndex + 1);
+        });
+
+        navBtns.appendChild(prevBtn);
+        navBtns.appendChild(nextBtn);
+        bar.appendChild(navBtns);
+
+        const submitBtn = el("button", "btn btn-primary", state.isSubmitting ? t("submitting") : t("submitDeck"));
+        submitBtn.type = "button";
+        submitBtn.disabled = !allRated || state.isSubmitting;
+        submitBtn.addEventListener("click", submitSession);
+        bar.appendChild(submitBtn);
+        footer.appendChild(bar);
+
+        appEl.appendChild(card);
+        appEl.appendChild(footer);
+      }
+
+      function renderSubmittedView() {
+        const card = el("section", "card");
+        card.appendChild(el("h1", "quiz-title", t("submittedTitle")));
+        const banner = el("div", "banner success");
+        banner.style.marginTop = "12px";
+        banner.textContent = t("submittedBody");
+        card.appendChild(banner);
+
+        const completed = getCompletedCount();
+        const elapsedSec = Math.round((state.lastResult ? state.lastResult.total_time_ms : 0) / 1000);
+        const summaryText = (quiz.mode === "flashcards"
+          ? t("ratedCount", { k: completed, n: items.length })
+          : t("answeredCount", { k: completed, n: items.length })) +
+          " · " + t("elapsed") + ": " + formatDuration(elapsedSec);
+        card.appendChild(el("p", "meta-row", summaryText));
+        appEl.appendChild(card);
+      }
+
+      function copyTextToClipboard(text, btn) {
+        function onCopied() {
+          state.deliverySatisfied = true;
+          const prev = btn.textContent;
+          btn.textContent = t("copied");
+          setTimeout(function () { btn.textContent = prev; }, 1600);
+        }
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(onCopied).catch(function () {
+            fallbackCopy(text, onCopied);
+          });
+        } else {
+          fallbackCopy(text, onCopied);
+        }
+      }
+
+      function fallbackCopy(text, onDone) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.left = "-9999px";
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand("copy");
+          onDone();
+        } finally {
+          document.body.removeChild(ta);
+        }
+      }
+
+      function downloadResultJson(jsonText) {
+        state.deliverySatisfied = true;
+        const blob = new Blob([jsonText], { type: "application/json;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "result.json";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      }
+
+      function renderFallbackView() {
+        const jsonText = JSON.stringify(state.lastResult || buildResultPayload(), null, 2);
+        const card = el("section", "card");
+        card.appendChild(el("h1", "quiz-title", quiz.title));
+
+        const bannerText = bootstrap.submitMode === "offline"
+          ? t("offlineBanner")
+          : t("fallbackBanner", { reason: state.fallbackReason || "error" });
+        const banner = el("div", bootstrap.submitMode === "offline" ? "banner warn" : "banner danger", bannerText);
+        banner.style.marginTop = "12px";
+        card.appendChild(banner);
+
+        const actions = el("div", "btn-group");
+        actions.style.marginTop = "14px";
+        actions.style.marginBottom = "14px";
+
+        const copyBtn = el("button", "btn btn-primary", t("copyJson"));
+        copyBtn.type = "button";
+        copyBtn.addEventListener("click", function () {
+          copyTextToClipboard(jsonText, copyBtn);
+        });
+        actions.appendChild(copyBtn);
+
+        const dlBtn = el("button", "btn", t("downloadJson"));
+        dlBtn.type = "button";
+        dlBtn.addEventListener("click", function () {
+          downloadResultJson(jsonText);
+        });
+        actions.appendChild(dlBtn);
+
+        if (bootstrap.submitMode === "serve") {
+          const retryBtn = el("button", "btn", t("retrySubmit"));
+          retryBtn.type = "button";
+          retryBtn.addEventListener("click", submitSession);
+          actions.appendChild(retryBtn);
+        }
+
+        const editBtn = el("button", "btn", t("backToEdit"));
+        editBtn.type = "button";
+        editBtn.addEventListener("click", function () {
+          state.view = "active";
+          state.activeStartMs = document.hidden ? null : Date.now();
+          render();
+        });
+        actions.appendChild(editBtn);
+
+        card.appendChild(actions);
+        card.appendChild(el("pre", "json-output", jsonText));
+        appEl.appendChild(card);
+      }
+
+      function render() {
+        appEl.replaceChildren();
+        if (state.view === "submitted") {
+          renderSubmittedView();
+          return;
+        }
+        if (state.view === "fallback") {
+          renderFallbackView();
+          return;
+        }
+        appEl.appendChild(renderHeader());
+        if (quiz.mode === "flashcards") {
+          renderFlashcardsActive();
+        } else {
+          renderMiniMockActive();
+        }
+      }
+
+      document.addEventListener("keydown", function (e) {
+        if (state.view !== "active" || state.isSubmitting) return;
+        const tag = document.activeElement ? document.activeElement.tagName : "";
+        const inTextInput = tag === "TEXTAREA" || tag === "INPUT";
+
+        if (quiz.mode === "flashcards") {
+          if (e.code === "Space" && !inTextInput && tag !== "BUTTON") {
+            e.preventDefault();
+            markDirty();
+            state.flipped[state.currentIndex] = !state.flipped[state.currentIndex];
+            render();
+            return;
+          }
+          if (state.flipped[state.currentIndex] && !inTextInput) {
+            const keyMap = { "1": "again", "2": "hard", "3": "good", "4": "easy" };
+            if (keyMap[e.key]) {
+              e.preventDefault();
+              applyCardRating(keyMap[e.key]);
+              return;
+            }
+          }
+          if (e.altKey && e.key === "ArrowLeft") {
+            e.preventDefault();
+            switchIndex(state.currentIndex - 1);
+          } else if (e.altKey && e.key === "ArrowRight") {
+            e.preventDefault();
+            switchIndex(state.currentIndex + 1);
+          }
+          return;
+        }
+
+        if (quiz.mode === "mini_mock") {
+          if (!inTextInput && e.key >= "1" && e.key <= "9") {
+            const q = items[state.currentIndex];
+            if (q && q.type === "mcq") {
+              const opts = getMcqOptions(q);
+              const idx = Number(e.key) - 1;
+              if (idx < opts.length) {
+                e.preventDefault();
+                markDirty();
+                state.answers[state.currentIndex] = opts[idx];
+                render();
+              }
+            }
+          } else if (e.altKey && e.key === "ArrowLeft") {
+            e.preventDefault();
+            switchIndex(state.currentIndex - 1);
+          } else if (e.altKey && e.key === "ArrowRight") {
+            e.preventDefault();
+            switchIndex(state.currentIndex + 1);
+          }
+        }
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>
