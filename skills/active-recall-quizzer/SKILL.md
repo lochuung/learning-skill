@@ -41,24 +41,29 @@ Match the user's language. Refer to [question-design-and-srs.md](./references/qu
   - Wrong or `"I don't know"` → step down briefly, give a concise explanation + mental hook, and **re-test the same concept in a fresh disguise** 2–3 questions later.
 - **Interleave** topics when reviewing multiple weeks; optionally ask for *Sure / Guessed* confidence tags.
 
-### Option B — Timed Mini-Mock & Rapid Flashcards (Web UI via `quiz_cli.py`)
-1. Generate a compact `quiz.json` matching [web-quiz-schema.md](./references/web-quiz-schema.md) (`mode: "mini_mock"` without answer keys, or `mode: "flashcards"`). Interleave topics and set `language` (`"en"` | `"vi"`).
-2. Launch the local loopback server (or emit a standalone offline HTML file with `build` if localhost callbacks are blocked or the learner prefers offline):
+### Option B — Timed Mini-Mock & Rapid Flashcards (Web UI via `quiz_cli`)
+1. Write a compact `quiz.json` matching [web-quiz-schema.md](./references/web-quiz-schema.md) into the **Agent scratch or OS temp directory** (never into the learner's study repo). Set `mode: "mini_mock"` (omitting answer keys) or `mode: "flashcards"`, interleave topics, and set `language` (`"en"` | `"vi"`).
+2. Resolve `<skill-dir>` from this `SKILL.md`'s installed directory (e.g., `.agents/skills/active-recall-quizzer`) and invoke whichever runtime is available (`node` or `python3`/`python`):
+   - **Sandbox check upfront:** If running in a localhost-isolated sandbox (common on Windows) where the host browser cannot reach `127.0.0.1` inside the sandbox, either request unsandboxed execution specifically for `serve` (binds `127.0.0.1` only) or run `build` inside the sandbox for offline handoff:
    ```bash
-   python skills/active-recall-quizzer/scripts/quiz_cli.py serve --input quiz.json --output result.json
-   # Offline fallback:
-   python skills/active-recall-quizzer/scripts/quiz_cli.py build --input quiz.json --output quiz.html --open
+   node <skill-dir>/scripts/quiz_cli.mjs serve --input <tmp>/quiz.json --output <tmp>/result.json
+   # Python equivalent: python3 <skill-dir>/scripts/quiz_cli.py serve --input <tmp>/quiz.json --output <tmp>/result.json
+   # Offline / sandbox-safe fallback:
+   node <skill-dir>/scripts/quiz_cli.mjs build --input <tmp>/quiz.json --output <tmp>/quiz.html --open
    ```
-3. Receive the submitted result JSON from `stdout` / `result.json` (or accept the learner's pasted Copy/Download fallback JSON).
+3. Receive submitted JSON from `stdout` / `<tmp>/result.json` (or the learner's pasted Copy / `quiz-result-<session_id>.json` fallback).
 
 ## Step 3 — Score, Diagnose & Schedule Spaced Review
 
 Map the session results (chat answers, `mini_mock` `responses[]`, or `flashcards` `ratings[]`) into:
-1. **Scorecard by Sub-Topic** (Correct / Total · % · Status: Strong / Review / Priority Gap). For `mini_mock`, grade each item against your private answer key, explain distractors, and note `time_spent_ms` bottlenecks.
-2. **Top Weak Areas & Root Causes** (misconception vs memory slip vs exam trap). Flag **confident wrong** answers (`confidence: "sure"` + incorrect) as the #1 priority gap.
+1. **Scorecard by Sub-Topic** (Correct / Total · % · Status: Strong / Review / Priority Gap). Note `time_spent_ms` bottlenecks.
+2. **Question-Anchored Error Analysis:** For *every* wrong, `"I don't know"`, or `guessed`-right `mini_mock` item, explicitly show:
+   - **Question ID & Prompt** (+ Topic) — quote or cleanly restate the question stem so the learner knows exactly which question is being reviewed
+   - **Your Answer** (+ Confidence tag) vs. **Correct Answer**
+   - **Why It Works & Why Distractors Fail** (diagnose misconception vs. memory slip vs. exam trap; flag `confidence: "sure"` + incorrect as #1 priority gap)
 3. **Spaced-Repetition Schedule** (Leitner intervals: `1d → 3d → 7d → 14d → 30d`):
    - `mini_mock`: wrong / `"I don't know"` → `1d`; guessed-right → `3d`; solid → `7d → 14d`.
    - `flashcards`: map `ratings[]` directly (`again` → `1d`, `hard` → `3d`, `good` → `7d → 14d`, `easy` → `30d`).
 4. **Next-Step Action**:
-   - Offer to save/update a `weak-areas-log.md` (if in a study workspace).
+   - Offer to save/update `weak-areas-log.md` in the study workspace (keep transient `quiz.json`/`result.json` out of the repo).
    - Recommend either a 5-minute Socratic repair (`socratic-tutor`) on the #1 gap or a targeted drill (`practice-critique-coach`).

@@ -104,6 +104,13 @@
       font-size: 0.875rem;
     }
 
+    .timer-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
     .timer-pill {
       display: inline-flex;
       align-items: center;
@@ -122,6 +129,33 @@
       color: var(--danger);
       background: var(--danger-soft);
       border-color: var(--danger);
+    }
+
+    .timer-pill.paused {
+      color: var(--warn);
+      background: var(--warn-soft);
+      border-color: var(--warn);
+    }
+
+    .pause-btn {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .pause-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .pause-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
     }
 
     .progress-track {
@@ -352,6 +386,21 @@
       border-color: var(--accent-hover);
     }
 
+    .btn-warn {
+      background: var(--warn);
+      border-color: var(--warn);
+      color: #ffffff;
+    }
+
+    .btn-warn:hover:not(:disabled) {
+      opacity: 0.92;
+    }
+
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: 0.84rem;
+    }
+
     .flashcard-surface {
       border: 1px solid var(--border);
       border-radius: var(--radius);
@@ -476,6 +525,77 @@
       margin-top: 10px;
     }
 
+    .draft-status {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .draft-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .paused-card {
+      text-align: center;
+      padding: 36px 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .paused-card p {
+      margin: 0;
+      max-width: 480px;
+      color: var(--text-muted);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.56);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 520px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-card h2 {
+      margin: 0;
+      font-size: 1.12rem;
+    }
+
+    .unanswered-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
     .hidden {
       display: none !important;
     }
@@ -510,6 +630,12 @@
           ratedCount: "{k}/{n} rated",
           timeLeft: "Time left",
           elapsed: "Elapsed",
+          pausedBadge: "Paused",
+          pause: "Pause",
+          resume: "Resume",
+          pausedTitle: "Session Paused",
+          pausedBody: "Your timer is paused and the prompt is hidden to keep this session closed-book. Your draft is saved automatically.",
+          resumeSession: "Resume Session",
           prev: "Previous",
           next: "Next",
           submitQuiz: "Submit Quiz",
@@ -539,15 +665,28 @@
           submittedTitle: "Session Submitted",
           submittedBody: "Your responses were sent to your AI Agent. Grading, distractor explanations, and spaced-review scheduling stay closed-book until you return to the chat.",
           offlineBanner: "Offline mode: copy or download your result JSON and paste it back to your AI Agent.",
-          fallbackBanner: "Could not reach the local callback server ({reason}). Your responses are safe — copy or download your result JSON below.",
+          fallbackBanner: "Could not reach the local callback server ({reason}). Your responses and draft are safe — copy or download your result JSON below.",
           copyJson: "Copy Result JSON",
           copied: "Copied!",
-          downloadJson: "Download result.json",
+          downloadJson: "Download {filename}",
           retrySubmit: "Retry Submit",
           backToEdit: "Back to Review",
+          draftSaved: "Draft saved",
+          draftRestored: "Restored saved progress from this browser.",
+          clearDraft: "Clear Draft",
+          clearDraftConfirm: "Clear saved draft and restart this quiz from scratch?",
+          dismiss: "Dismiss",
+          confirmTitle: "Review & Confirm Submit",
+          confirmBodyAllDone: "All {n} questions are answered. Ready to submit your responses to the AI Agent?",
+          confirmBodyUnanswered: "You have answered {k} of {n} questions. {u} question(s) are still unanswered:",
+          confirmJumpLabel: "Jump to unanswered:",
+          confirmCardsBody: "Ready to submit {n} rated flashcards? (Again: {again} · Hard: {hard} · Good: {good} · Easy: {easy})",
+          confirmCancel: "Continue Reviewing",
+          confirmSubmitAll: "Confirm & Submit",
+          confirmSubmitUnanswered: "Submit Anyway ({k} blank)",
           shortcutMock: "Shortcuts: 1–9 select MCQ option · Alt+Left/Right navigate",
           shortcutCards: "Shortcuts: Space flip card · 1 Again · 2 Hard · 3 Good · 4 Easy",
-          invalidBootstrap: "Quiz data is missing or invalid. Generate this page using quiz_cli.py."
+          invalidBootstrap: "Quiz data is missing or invalid. Generate this page using quiz_cli.mjs or quiz_cli.py."
         },
         vi: {
           questionOf: "Câu {x} / {n}",
@@ -556,6 +695,12 @@
           ratedCount: "Đã chấm {k}/{n}",
           timeLeft: "Còn lại",
           elapsed: "Thời gian",
+          pausedBadge: "Đang tạm dừng",
+          pause: "Tạm dừng",
+          resume: "Tiếp tục",
+          pausedTitle: "Đã tạm dừng phiên làm bài",
+          pausedBody: "Đồng hồ đã tạm dừng và đề bài được che tạm để giữ đúng nguyên tắc closed-book. Bản nháp đã được lưu tự động.",
+          resumeSession: "Tiếp tục làm bài",
           prev: "Câu trước",
           next: "Câu tiếp",
           submitQuiz: "Nộp bài",
@@ -585,15 +730,28 @@
           submittedTitle: "Đã nộp bài thành công",
           submittedBody: "Kết quả đã được gửi về AI Agent. Phần chấm điểm, giải thích đáp án nhiễu và lịch ôn tập sẽ hiển thị trong cuộc trò chuyện.",
           offlineBanner: "Chế độ ngoại tuyến: hãy sao chép hoặc tải file JSON kết quả và gửi lại cho AI Agent.",
-          fallbackBanner: "Không thể gửi tới máy chủ cục bộ ({reason}). Dữ liệu vẫn an toàn — hãy sao chép hoặc tải file JSON bên dưới.",
+          fallbackBanner: "Không thể gửi tới máy chủ cục bộ ({reason}). Dữ liệu và bản nháp vẫn an toàn — hãy sao chép hoặc tải file JSON bên dưới.",
           copyJson: "Sao chép JSON kết quả",
           copied: "Đã sao chép!",
-          downloadJson: "Tải result.json",
+          downloadJson: "Tải {filename}",
           retrySubmit: "Thử gửi lại",
           backToEdit: "Quay lại chỉnh sửa",
+          draftSaved: "Đã lưu nháp",
+          draftRestored: "Đã khôi phục bài làm dở trước đó từ trình duyệt.",
+          clearDraft: "Xóa nháp",
+          clearDraftConfirm: "Xóa bản nháp đã lưu và làm lại bài từ đầu?",
+          dismiss: "Ẩn",
+          confirmTitle: "Xác nhận trước khi nộp bài",
+          confirmBodyAllDone: "Bạn đã trả lời đủ {n}/{n} câu. Bạn có chắc chắn muốn nộp bài về AI Agent không?",
+          confirmBodyUnanswered: "Bạn mới trả lời {k}/{n} câu. Vẫn còn {u} câu chưa trả lời:",
+          confirmJumpLabel: "Chuyển nhanh tới câu còn trống:",
+          confirmCardsBody: "Xác nhận nộp {n} thẻ đã chấm? (Again: {again} · Hard: {hard} · Good: {good} · Easy: {easy})",
+          confirmCancel: "Quay lại kiểm tra",
+          confirmSubmitAll: "Xác nhận nộp bài",
+          confirmSubmitUnanswered: "Vẫn nộp ({k} câu trống)",
           shortcutMock: "Phím tắt: 1–9 chọn đáp án trắc nghiệm · Alt+Trái/Phải chuyển câu",
           shortcutCards: "Phím tắt: Space lật thẻ · 1 Again · 2 Hard · 3 Good · 4 Easy",
-          invalidBootstrap: "Thiếu dữ liệu bài kiểm tra hợp lệ. Hãy tạo trang bằng quiz_cli.py."
+          invalidBootstrap: "Thiếu dữ liệu bài kiểm tra hợp lệ. Hãy tạo trang bằng quiz_cli.mjs hoặc quiz_cli.py."
         }
       };
 
@@ -618,7 +776,7 @@
         let str = (I18N[lang] && I18N[lang][key]) || I18N.en[key] || key;
         if (vars) {
           Object.keys(vars).forEach(function (k) {
-            str = str.replace("{" + k + "}", String(vars[k]));
+            str = str.replace(new RegExp("\\{" + k + "\\}", "g"), String(vars[k]));
           });
         }
         return str;
@@ -632,9 +790,45 @@
         return;
       }
 
+      const itemIds = items.map(function (item) { return item.id; });
+      const draftKey = "active-recall-quizzer:draft:v1:" + quiz.session_id;
+      let draftDebounceTimer = null;
+
+      function readStorageItem(key) {
+        try {
+          return window.localStorage ? window.localStorage.getItem(key) : null;
+        } catch (err) {
+          return null;
+        }
+      }
+
+      function writeStorageItem(key, value) {
+        try {
+          if (window.localStorage) {
+            window.localStorage.setItem(key, value);
+            return true;
+          }
+        } catch (err) {
+          return false;
+        }
+        return false;
+      }
+
+      function removeStorageItem(key) {
+        try {
+          if (window.localStorage) {
+            window.localStorage.removeItem(key);
+          }
+        } catch (err) {
+          // Storage disabled or restricted; ignore silently.
+        }
+      }
+
       const state = {
         currentIndex: 0,
-        sessionStartMs: Date.now(),
+        elapsedActiveMs: 0,
+        timerRunningSinceMs: Date.now(),
+        isPaused: false,
         activeIndex: 0,
         activeStartMs: document.hidden ? null : Date.now(),
         timeSpentMs: items.map(function () { return 0; }),
@@ -646,14 +840,31 @@
         dirty: false,
         deliverySatisfied: false,
         isSubmitting: false,
+        confirmOpen: false,
+        restoredBannerOpen: false,
+        draftStatusSaved: false,
         view: "active", // "active" | "submitted" | "fallback"
         lastResult: null,
         fallbackReason: null,
         autoSubmitted: false
       };
 
+      function getSessionActiveMs() {
+        const runningSpan = state.timerRunningSinceMs !== null
+          ? Math.max(0, Date.now() - state.timerRunningSinceMs)
+          : 0;
+        return state.elapsedActiveMs + runningSpan;
+      }
+
+      function flushSessionTime() {
+        if (state.timerRunningSinceMs !== null) {
+          state.elapsedActiveMs += Math.max(0, Date.now() - state.timerRunningSinceMs);
+          state.timerRunningSinceMs = (state.view === "active" && !state.isPaused) ? Date.now() : null;
+        }
+      }
+
       function flushActiveItemTime() {
-        if (state.view !== "active") {
+        if (state.view !== "active" || state.isPaused) {
           state.activeStartMs = null;
           return;
         }
@@ -664,12 +875,193 @@
         }
       }
 
+      function buildDraftPayload() {
+        return {
+          version: 1,
+          session_id: quiz.session_id,
+          mode: quiz.mode,
+          itemIds: itemIds,
+          currentIndex: state.currentIndex,
+          answers: state.answers,
+          confidence: state.confidence,
+          flipped: state.flipped,
+          hintOpen: state.hintOpen,
+          ratings: state.ratings,
+          timeSpentMs: state.timeSpentMs.map(function (v) { return Math.round(v); }),
+          elapsedActiveMs: Math.round(getSessionActiveMs()),
+          isPaused: state.isPaused,
+          savedAt: new Date().toISOString()
+        };
+      }
+
+      function updateDraftStatusInPlace() {
+        const elStatus = document.getElementById("header-draft-status");
+        if (elStatus && state.draftStatusSaved) {
+          elStatus.textContent = " · " + t("draftSaved");
+        }
+      }
+
+      function saveDraftImmediate() {
+        if (state.deliverySatisfied) return;
+        if (draftDebounceTimer !== null) {
+          clearTimeout(draftDebounceTimer);
+          draftDebounceTimer = null;
+        }
+        const ok = writeStorageItem(draftKey, JSON.stringify(buildDraftPayload()));
+        if (ok) {
+          state.draftStatusSaved = true;
+          updateDraftStatusInPlace();
+        }
+      }
+
+      function scheduleDraftSave() {
+        if (state.deliverySatisfied) return;
+        if (draftDebounceTimer !== null) {
+          clearTimeout(draftDebounceTimer);
+        }
+        draftDebounceTimer = setTimeout(function () {
+          draftDebounceTimer = null;
+          saveDraftImmediate();
+        }, 350);
+      }
+
+      function clearDraft() {
+        if (draftDebounceTimer !== null) {
+          clearTimeout(draftDebounceTimer);
+          draftDebounceTimer = null;
+        }
+        removeStorageItem(draftKey);
+      }
+
+      function arraysEqual(a, b) {
+        if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) return false;
+        for (let i = 0; i < a.length; i++) {
+          if (a[i] !== b[i]) return false;
+        }
+        return true;
+      }
+
+      function tryRestoreDraft() {
+        const raw = readStorageItem(draftKey);
+        if (!raw) return;
+        let draft = null;
+        try {
+          draft = JSON.parse(raw);
+        } catch (err) {
+          return;
+        }
+        if (
+          !draft ||
+          draft.version !== 1 ||
+          draft.session_id !== quiz.session_id ||
+          draft.mode !== quiz.mode ||
+          !arraysEqual(draft.itemIds, itemIds)
+        ) {
+          return;
+        }
+
+        if (typeof draft.currentIndex === "number" && draft.currentIndex >= 0 && draft.currentIndex < items.length) {
+          state.currentIndex = draft.currentIndex;
+          state.activeIndex = draft.currentIndex;
+        }
+        if (Array.isArray(draft.answers) && draft.answers.length === items.length) {
+          state.answers = draft.answers.slice();
+        }
+        if (Array.isArray(draft.confidence) && draft.confidence.length === items.length) {
+          state.confidence = draft.confidence.slice();
+        }
+        if (Array.isArray(draft.flipped) && draft.flipped.length === items.length) {
+          state.flipped = draft.flipped.map(Boolean);
+        }
+        if (Array.isArray(draft.hintOpen) && draft.hintOpen.length === items.length) {
+          state.hintOpen = draft.hintOpen.map(Boolean);
+        }
+        if (Array.isArray(draft.ratings) && draft.ratings.length === items.length) {
+          state.ratings = draft.ratings.slice();
+        }
+        if (Array.isArray(draft.timeSpentMs) && draft.timeSpentMs.length === items.length) {
+          state.timeSpentMs = draft.timeSpentMs.map(function (v) {
+            return typeof v === "number" && isFinite(v) && v >= 0 ? v : 0;
+          });
+        }
+        if (typeof draft.elapsedActiveMs === "number" && isFinite(draft.elapsedActiveMs) && draft.elapsedActiveMs >= 0) {
+          state.elapsedActiveMs = draft.elapsedActiveMs;
+        }
+        state.isPaused = Boolean(draft.isPaused);
+        if (state.isPaused) {
+          state.timerRunningSinceMs = null;
+          state.activeStartMs = null;
+        } else {
+          state.timerRunningSinceMs = Date.now();
+          state.activeStartMs = document.hidden ? null : Date.now();
+        }
+
+        const hasMeaningfulProgress =
+          state.currentIndex > 0 ||
+          state.isPaused ||
+          state.elapsedActiveMs > 1000 ||
+          state.answers.some(function (a) { return typeof a === "string" && a.trim() !== ""; }) ||
+          state.confidence.some(Boolean) ||
+          state.ratings.some(Boolean) ||
+          state.flipped.some(Boolean);
+
+        if (hasMeaningfulProgress) {
+          state.dirty = true;
+          state.restoredBannerOpen = true;
+          state.draftStatusSaved = true;
+        }
+      }
+
+      function resetDraftAndRestart() {
+        clearDraft();
+        state.currentIndex = 0;
+        state.activeIndex = 0;
+        state.elapsedActiveMs = 0;
+        state.isPaused = false;
+        state.timerRunningSinceMs = Date.now();
+        state.activeStartMs = document.hidden ? null : Date.now();
+        state.timeSpentMs = items.map(function () { return 0; });
+        state.answers = items.map(function () { return null; });
+        state.confidence = items.map(function () { return null; });
+        state.flipped = items.map(function () { return false; });
+        state.hintOpen = items.map(function () { return false; });
+        state.ratings = items.map(function () { return null; });
+        state.dirty = false;
+        state.confirmOpen = false;
+        state.restoredBannerOpen = false;
+        state.draftStatusSaved = false;
+        state.autoSubmitted = false;
+        render();
+      }
+
       function switchIndex(newIndex) {
-        if (newIndex < 0 || newIndex >= items.length) return;
+        if (newIndex < 0 || newIndex >= items.length || state.isPaused) return;
         flushActiveItemTime();
         state.currentIndex = newIndex;
         state.activeIndex = newIndex;
         state.activeStartMs = document.hidden ? null : Date.now();
+        saveDraftImmediate();
+        render();
+      }
+
+      function pauseSession() {
+        if (state.view !== "active" || state.isPaused || state.isSubmitting) return;
+        flushActiveItemTime();
+        flushSessionTime();
+        state.isPaused = true;
+        state.timerRunningSinceMs = null;
+        state.activeStartMs = null;
+        state.confirmOpen = false;
+        saveDraftImmediate();
+        render();
+      }
+
+      function resumeSession() {
+        if (state.view !== "active" || !state.isPaused || state.isSubmitting) return;
+        state.isPaused = false;
+        state.timerRunningSinceMs = Date.now();
+        state.activeStartMs = document.hidden ? null : Date.now();
+        saveDraftImmediate();
         render();
       }
 
@@ -680,13 +1072,16 @@
       document.addEventListener("visibilitychange", function () {
         if (document.hidden) {
           flushActiveItemTime();
-        } else if (state.view === "active") {
+          saveDraftImmediate();
+        } else if (state.view === "active" && !state.isPaused) {
           state.activeStartMs = Date.now();
         }
       });
 
       window.addEventListener("beforeunload", function (e) {
+        flushActiveItemTime();
         if (state.dirty && !state.deliverySatisfied) {
+          saveDraftImmediate();
           e.preventDefault();
           e.returnValue = "";
         }
@@ -700,7 +1095,7 @@
       }
 
       function getElapsedSeconds() {
-        return Math.floor((Date.now() - state.sessionStartMs) / 1000);
+        return Math.floor(getSessionActiveMs() / 1000);
       }
 
       function getRemainingSeconds() {
@@ -708,9 +1103,17 @@
         return Math.max(0, quiz.time_limit_seconds - getElapsedSeconds());
       }
 
+      function getDownloadFilename() {
+        const safeId = String(quiz.session_id || "session")
+          .replace(/[^a-zA-Z0-9._-]+/g, "-")
+          .replace(/^-+|-+$/g, "") || "session";
+        return "quiz-result-" + safeId + ".json";
+      }
+
       function buildResultPayload() {
         flushActiveItemTime();
-        const totalTimeMs = Math.max(0, Date.now() - state.sessionStartMs);
+        flushSessionTime();
+        const totalTimeMs = Math.max(0, Math.round(getSessionActiveMs()));
         const base = {
           session_id: quiz.session_id,
           mode: quiz.mode,
@@ -727,20 +1130,26 @@
               ans = null;
             }
             const conf = q.allow_confidence === false ? null : state.confidence[idx];
-            return {
+            const entry = {
               id: q.id,
-              answer: ans,
-              confidence: conf,
-              time_spent_ms: Math.round(state.timeSpentMs[idx])
+              prompt: q.prompt
             };
+            if (q.topic) entry.topic = q.topic;
+            entry.answer = ans;
+            entry.confidence = conf;
+            entry.time_spent_ms = Math.round(state.timeSpentMs[idx]);
+            return entry;
           });
         } else {
           base.ratings = items.map(function (card, idx) {
-            return {
+            const entry = {
               id: card.id,
-              rating: state.ratings[idx] || "again",
-              time_spent_ms: Math.round(state.timeSpentMs[idx])
+              front: card.front
             };
+            if (card.topic) entry.topic = card.topic;
+            entry.rating = state.ratings[idx] || "again";
+            entry.time_spent_ms = Math.round(state.timeSpentMs[idx]);
+            return entry;
           });
         }
         return base;
@@ -748,12 +1157,14 @@
 
       async function submitSession() {
         if (state.isSubmitting) return;
+        state.confirmOpen = false;
         const result = buildResultPayload();
         state.lastResult = result;
 
         if (bootstrap.submitMode === "offline") {
           state.view = "fallback";
           state.fallbackReason = null;
+          saveDraftImmediate();
           render();
           return;
         }
@@ -776,9 +1187,11 @@
           }
           state.deliverySatisfied = true;
           state.view = "submitted";
+          clearDraft();
         } catch (err) {
           state.view = "fallback";
           state.fallbackReason = err && err.message ? err.message : "Network error";
+          saveDraftImmediate();
         } finally {
           state.isSubmitting = false;
           render();
@@ -802,25 +1215,33 @@
       let timerNode = null;
       function updateTimerDisplay() {
         if (!timerNode) return;
+        if (state.isPaused) {
+          timerNode.classList.add("paused");
+        } else {
+          timerNode.classList.remove("paused");
+        }
+        const suffix = state.isPaused ? " · " + t("pausedBadge") : "";
+
         if (quiz.mode === "mini_mock" && quiz.time_limit_seconds) {
           const remaining = getRemainingSeconds();
-          timerNode.textContent = t("timeLeft") + ": " + formatDuration(remaining);
-          if (remaining <= 60) {
+          timerNode.textContent = t("timeLeft") + ": " + formatDuration(remaining) + suffix;
+          if (!state.isPaused && remaining <= 60) {
             timerNode.classList.add("warning");
           } else {
             timerNode.classList.remove("warning");
           }
-          if (remaining <= 0 && state.view === "active" && !state.autoSubmitted) {
+          if (remaining <= 0 && state.view === "active" && !state.isPaused && !state.autoSubmitted) {
             state.autoSubmitted = true;
+            state.confirmOpen = false;
             submitSession();
           }
         } else {
-          timerNode.textContent = t("elapsed") + ": " + formatDuration(getElapsedSeconds());
+          timerNode.textContent = t("elapsed") + ": " + formatDuration(getElapsedSeconds()) + suffix;
         }
       }
 
       setInterval(function () {
-        if (state.view === "active") {
+        if (state.view === "active" && !state.isPaused) {
           updateTimerDisplay();
         }
       }, 500);
@@ -832,6 +1253,46 @@
         return state.answers.filter(function (a) {
           return typeof a === "string" && a.trim() !== "";
         }).length;
+      }
+
+      function getUnansweredIndices() {
+        const list = [];
+        items.forEach(function (_, idx) {
+          const a = state.answers[idx];
+          if (!(typeof a === "string" && a.trim() !== "")) {
+            list.push(idx);
+          }
+        });
+        return list;
+      }
+
+      function updateCompletionIndicatorsInPlace() {
+        const completed = getCompletedCount();
+        const metaEl = document.getElementById("header-meta-count");
+        if (metaEl) {
+          const posText = quiz.mode === "flashcards"
+            ? t("cardOf", { x: state.currentIndex + 1, n: items.length })
+            : t("questionOf", { x: state.currentIndex + 1, n: items.length });
+          const countText = quiz.mode === "flashcards"
+            ? t("ratedCount", { k: completed, n: items.length })
+            : t("answeredCount", { k: completed, n: items.length });
+          metaEl.textContent = posText + " · " + countText;
+        }
+        const fillEl = document.getElementById("header-progress-fill");
+        if (fillEl) {
+          fillEl.style.width = Math.round((completed / items.length) * 100) + "%";
+        }
+        const pills = document.querySelectorAll(".nav-pill");
+        if (pills[state.currentIndex]) {
+          const a = state.answers[state.currentIndex];
+          const isDone = typeof a === "string" && a.trim() !== "";
+          pills[state.currentIndex].classList.toggle("answered", isDone);
+        }
+        const submitBtn = document.getElementById("submit-action-btn");
+        if (submitBtn && quiz.mode === "mini_mock") {
+          const emphasizeSubmit = state.currentIndex === items.length - 1 || completed === items.length;
+          submitBtn.className = emphasizeSubmit ? "btn btn-primary" : "btn";
+        }
       }
 
       function renderHeader() {
@@ -848,17 +1309,39 @@
         const countText = quiz.mode === "flashcards"
           ? t("ratedCount", { k: completed, n: items.length })
           : t("answeredCount", { k: completed, n: items.length });
-        meta.appendChild(el("span", "", posText + " · " + countText));
+        const metaCount = el("span", "", posText + " · " + countText);
+        metaCount.id = "header-meta-count";
+        meta.appendChild(metaCount);
+
+        const draftStatus = el("span", "draft-status", state.draftStatusSaved ? " · " + t("draftSaved") : "");
+        draftStatus.id = "header-draft-status";
+        meta.appendChild(draftStatus);
+
         left.appendChild(meta);
         top.appendChild(left);
 
+        const timerControls = el("div", "timer-controls");
         timerNode = el("div", "timer-pill");
         updateTimerDisplay();
-        top.appendChild(timerNode);
+        timerControls.appendChild(timerNode);
+
+        const pauseBtn = el("button", "pause-btn", state.isPaused ? t("resume") : t("pause"));
+        pauseBtn.type = "button";
+        pauseBtn.disabled = state.isSubmitting;
+        pauseBtn.addEventListener("click", function () {
+          if (state.isPaused) {
+            resumeSession();
+          } else {
+            pauseSession();
+          }
+        });
+        timerControls.appendChild(pauseBtn);
+        top.appendChild(timerControls);
         card.appendChild(top);
 
         const track = el("div", "progress-track");
         const fill = el("div", "progress-fill");
+        fill.id = "header-progress-fill";
         fill.style.width = Math.round((completed / items.length) * 100) + "%";
         track.appendChild(fill);
         card.appendChild(track);
@@ -867,6 +1350,7 @@
         items.forEach(function (_, idx) {
           const pill = el("button", "nav-pill", String(idx + 1));
           pill.type = "button";
+          pill.disabled = state.isPaused || state.isSubmitting;
           const isDone = quiz.mode === "flashcards"
             ? Boolean(state.ratings[idx])
             : (typeof state.answers[idx] === "string" && state.answers[idx].trim() !== "");
@@ -878,7 +1362,43 @@
           nav.appendChild(pill);
         });
         card.appendChild(nav);
+
+        if (state.restoredBannerOpen) {
+          const banner = el("div", "banner warn draft-banner");
+          banner.style.marginTop = "14px";
+          banner.appendChild(el("span", "", t("draftRestored")));
+          const btns = el("div", "btn-group");
+          const clearBtn = el("button", "btn btn-sm", t("clearDraft"));
+          clearBtn.type = "button";
+          clearBtn.addEventListener("click", function () {
+            if (window.confirm(t("clearDraftConfirm"))) {
+              resetDraftAndRestart();
+            }
+          });
+          const dismissBtn = el("button", "btn btn-sm", t("dismiss"));
+          dismissBtn.type = "button";
+          dismissBtn.addEventListener("click", function () {
+            state.restoredBannerOpen = false;
+            render();
+          });
+          btns.appendChild(clearBtn);
+          btns.appendChild(dismissBtn);
+          banner.appendChild(btns);
+          card.appendChild(banner);
+        }
+
         return card;
+      }
+
+      function renderPausedOverlay() {
+        const card = el("section", "card paused-card");
+        card.appendChild(el("h2", "quiz-title", t("pausedTitle")));
+        card.appendChild(el("p", "", t("pausedBody")));
+        const resumeBtn = el("button", "btn btn-primary", t("resumeSession"));
+        resumeBtn.type = "button";
+        resumeBtn.addEventListener("click", resumeSession);
+        card.appendChild(resumeBtn);
+        appEl.appendChild(card);
       }
 
       function getMcqOptions(q) {
@@ -918,6 +1438,7 @@
             btn.addEventListener("click", function () {
               markDirty();
               state.answers[state.currentIndex] = optText;
+              saveDraftImmediate();
               render();
             });
             list.appendChild(btn);
@@ -931,6 +1452,11 @@
           textarea.addEventListener("input", function (e) {
             markDirty();
             state.answers[state.currentIndex] = e.target.value;
+            updateCompletionIndicatorsInPlace();
+            scheduleDraftSave();
+          });
+          textarea.addEventListener("blur", function () {
+            if (state.dirty) saveDraftImmediate();
           });
           card.appendChild(textarea);
         }
@@ -945,6 +1471,7 @@
           sureBtn.addEventListener("click", function () {
             markDirty();
             state.confidence[state.currentIndex] = state.confidence[state.currentIndex] === "sure" ? null : "sure";
+            saveDraftImmediate();
             render();
           });
 
@@ -954,6 +1481,7 @@
           guessBtn.addEventListener("click", function () {
             markDirty();
             state.confidence[state.currentIndex] = state.confidence[state.currentIndex] === "guessed" ? null : "guessed";
+            saveDraftImmediate();
             render();
           });
 
@@ -975,9 +1503,10 @@
           switchIndex(state.currentIndex - 1);
         });
 
-        const nextBtn = el("button", "btn", t("next"));
+        const isLast = state.currentIndex === items.length - 1;
+        const nextBtn = el("button", isLast ? "btn" : "btn btn-primary", t("next"));
         nextBtn.type = "button";
-        nextBtn.disabled = state.currentIndex === items.length - 1 || state.isSubmitting;
+        nextBtn.disabled = isLast || state.isSubmitting;
         nextBtn.addEventListener("click", function () {
           switchIndex(state.currentIndex + 1);
         });
@@ -986,10 +1515,20 @@
         navBtns.appendChild(nextBtn);
         bar.appendChild(navBtns);
 
-        const submitBtn = el("button", "btn btn-primary", state.isSubmitting ? t("submitting") : t("submitQuiz"));
+        const completed = getCompletedCount();
+        const emphasizeSubmit = isLast || completed === items.length;
+        const submitBtn = el(
+          "button",
+          emphasizeSubmit ? "btn btn-primary" : "btn",
+          state.isSubmitting ? t("submitting") : t("submitQuiz")
+        );
+        submitBtn.id = "submit-action-btn";
         submitBtn.type = "button";
         submitBtn.disabled = state.isSubmitting;
-        submitBtn.addEventListener("click", submitSession);
+        submitBtn.addEventListener("click", function () {
+          state.confirmOpen = true;
+          render();
+        });
         bar.appendChild(submitBtn);
         footer.appendChild(bar);
 
@@ -1022,6 +1561,7 @@
         if (nextUnrated !== -1) {
           switchIndex(nextUnrated);
         } else {
+          saveDraftImmediate();
           render();
         }
       }
@@ -1043,6 +1583,7 @@
           if (e.target && e.target.closest && e.target.closest("button")) return;
           markDirty();
           state.flipped[state.currentIndex] = !state.flipped[state.currentIndex];
+          saveDraftImmediate();
           render();
         });
 
@@ -1057,6 +1598,7 @@
             e.stopPropagation();
             markDirty();
             state.hintOpen[state.currentIndex] = !state.hintOpen[state.currentIndex];
+            saveDraftImmediate();
             render();
           });
           hintWrap.appendChild(hintBtn);
@@ -1087,6 +1629,7 @@
           flipBtn.addEventListener("click", function () {
             markDirty();
             state.flipped[state.currentIndex] = true;
+            saveDraftImmediate();
             render();
           });
           flipRow.appendChild(flipBtn);
@@ -1159,14 +1702,102 @@
         bar.appendChild(navBtns);
 
         const submitBtn = el("button", "btn btn-primary", state.isSubmitting ? t("submitting") : t("submitDeck"));
+        submitBtn.id = "submit-action-btn";
         submitBtn.type = "button";
         submitBtn.disabled = !allRated || state.isSubmitting;
-        submitBtn.addEventListener("click", submitSession);
+        submitBtn.addEventListener("click", function () {
+          state.confirmOpen = true;
+          render();
+        });
         bar.appendChild(submitBtn);
         footer.appendChild(bar);
 
         appEl.appendChild(card);
         appEl.appendChild(footer);
+      }
+
+      function renderConfirmModal() {
+        const backdrop = el("div", "modal-backdrop");
+        backdrop.addEventListener("click", function (e) {
+          if (e.target === backdrop) {
+            state.confirmOpen = false;
+            render();
+          }
+        });
+
+        const modal = el("div", "modal-card");
+        modal.setAttribute("role", "dialog");
+        modal.setAttribute("aria-modal", "true");
+        modal.appendChild(el("h2", "", t("confirmTitle")));
+
+        let confirmBtnClass = "btn btn-primary";
+        let confirmLabel = t("confirmSubmitAll");
+
+        if (quiz.mode === "mini_mock") {
+          const unanswered = getUnansweredIndices();
+          const answeredCount = items.length - unanswered.length;
+          if (unanswered.length === 0) {
+            modal.appendChild(el("div", "banner success", t("confirmBodyAllDone", { n: items.length })));
+          } else {
+            modal.appendChild(
+              el(
+                "div",
+                "banner warn",
+                t("confirmBodyUnanswered", { k: answeredCount, n: items.length, u: unanswered.length })
+              )
+            );
+            modal.appendChild(el("div", "confidence-label", t("confirmJumpLabel")));
+            const pills = el("div", "unanswered-pills");
+            unanswered.forEach(function (idx) {
+              const jumpBtn = el("button", "nav-pill", "#" + (idx + 1));
+              jumpBtn.type = "button";
+              jumpBtn.addEventListener("click", function () {
+                state.confirmOpen = false;
+                switchIndex(idx);
+              });
+              pills.appendChild(jumpBtn);
+            });
+            modal.appendChild(pills);
+            confirmBtnClass = "btn btn-warn";
+            confirmLabel = t("confirmSubmitUnanswered", { k: unanswered.length });
+          }
+        } else {
+          const counts = { again: 0, hard: 0, good: 0, easy: 0 };
+          state.ratings.forEach(function (r) { if (r) counts[r] += 1; });
+          modal.appendChild(
+            el(
+              "div",
+              "banner success",
+              t("confirmCardsBody", {
+                n: items.length,
+                again: counts.again,
+                hard: counts.hard,
+                good: counts.good,
+                easy: counts.easy
+              })
+            )
+          );
+        }
+
+        const actions = el("div", "modal-actions");
+        const cancelBtn = el("button", "btn", t("confirmCancel"));
+        cancelBtn.type = "button";
+        cancelBtn.addEventListener("click", function () {
+          state.confirmOpen = false;
+          render();
+        });
+
+        const confirmBtn = el("button", confirmBtnClass, confirmLabel);
+        confirmBtn.type = "button";
+        confirmBtn.addEventListener("click", function () {
+          submitSession();
+        });
+
+        actions.appendChild(cancelBtn);
+        actions.appendChild(confirmBtn);
+        modal.appendChild(actions);
+        backdrop.appendChild(modal);
+        appEl.appendChild(backdrop);
       }
 
       function renderSubmittedView() {
@@ -1184,6 +1815,30 @@
           : t("answeredCount", { k: completed, n: items.length })) +
           " · " + t("elapsed") + ": " + formatDuration(elapsedSec);
         card.appendChild(el("p", "meta-row", summaryText));
+
+        if (state.lastResult) {
+          const filename = getDownloadFilename();
+          const compactJson = JSON.stringify(state.lastResult);
+          const prettyJson = JSON.stringify(state.lastResult, null, 2);
+          const actions = el("div", "btn-group");
+          actions.style.marginTop = "12px";
+
+          const copyBtn = el("button", "btn btn-sm", t("copyJson"));
+          copyBtn.type = "button";
+          copyBtn.addEventListener("click", function () {
+            copyTextToClipboard(compactJson, copyBtn);
+          });
+          actions.appendChild(copyBtn);
+
+          const dlBtn = el("button", "btn btn-sm", t("downloadJson", { filename: filename }));
+          dlBtn.type = "button";
+          dlBtn.addEventListener("click", function () {
+            downloadResultJson(prettyJson);
+          });
+          actions.appendChild(dlBtn);
+          card.appendChild(actions);
+        }
+
         appEl.appendChild(card);
       }
 
@@ -1221,11 +1876,12 @@
 
       function downloadResultJson(jsonText) {
         state.deliverySatisfied = true;
+        const filename = getDownloadFilename();
         const blob = new Blob([jsonText], { type: "application/json;charset=utf-8" });
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
-        a.download = "result.json";
+        a.download = filename;
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
@@ -1233,7 +1889,10 @@
       }
 
       function renderFallbackView() {
-        const jsonText = JSON.stringify(state.lastResult || buildResultPayload(), null, 2);
+        const payload = state.lastResult || buildResultPayload();
+        const prettyJson = JSON.stringify(payload, null, 2);
+        const compactJson = JSON.stringify(payload);
+        const filename = getDownloadFilename();
         const card = el("section", "card");
         card.appendChild(el("h1", "quiz-title", quiz.title));
 
@@ -1251,14 +1910,14 @@
         const copyBtn = el("button", "btn btn-primary", t("copyJson"));
         copyBtn.type = "button";
         copyBtn.addEventListener("click", function () {
-          copyTextToClipboard(jsonText, copyBtn);
+          copyTextToClipboard(compactJson, copyBtn);
         });
         actions.appendChild(copyBtn);
 
-        const dlBtn = el("button", "btn", t("downloadJson"));
+        const dlBtn = el("button", "btn", t("downloadJson", { filename: filename }));
         dlBtn.type = "button";
         dlBtn.addEventListener("click", function () {
-          downloadResultJson(jsonText);
+          downloadResultJson(prettyJson);
         });
         actions.appendChild(dlBtn);
 
@@ -1273,13 +1932,16 @@
         editBtn.type = "button";
         editBtn.addEventListener("click", function () {
           state.view = "active";
-          state.activeStartMs = document.hidden ? null : Date.now();
+          if (!state.isPaused) {
+            state.timerRunningSinceMs = Date.now();
+            state.activeStartMs = document.hidden ? null : Date.now();
+          }
           render();
         });
         actions.appendChild(editBtn);
 
         card.appendChild(actions);
-        card.appendChild(el("pre", "json-output", jsonText));
+        card.appendChild(el("pre", "json-output", prettyJson));
         appEl.appendChild(card);
       }
 
@@ -1294,15 +1956,32 @@
           return;
         }
         appEl.appendChild(renderHeader());
+        if (state.isPaused) {
+          renderPausedOverlay();
+          return;
+        }
         if (quiz.mode === "flashcards") {
           renderFlashcardsActive();
         } else {
           renderMiniMockActive();
         }
+        if (state.confirmOpen) {
+          renderConfirmModal();
+        }
       }
 
       document.addEventListener("keydown", function (e) {
         if (state.view !== "active" || state.isSubmitting) return;
+        if (state.confirmOpen) {
+          if (e.key === "Escape") {
+            e.preventDefault();
+            state.confirmOpen = false;
+            render();
+          }
+          return;
+        }
+        if (state.isPaused) return;
+
         const tag = document.activeElement ? document.activeElement.tagName : "";
         const inTextInput = tag === "TEXTAREA" || tag === "INPUT";
 
@@ -1311,6 +1990,7 @@
             e.preventDefault();
             markDirty();
             state.flipped[state.currentIndex] = !state.flipped[state.currentIndex];
+            saveDraftImmediate();
             render();
             return;
           }
@@ -1342,6 +2022,7 @@
                 e.preventDefault();
                 markDirty();
                 state.answers[state.currentIndex] = opts[idx];
+                saveDraftImmediate();
                 render();
               }
             }
@@ -1355,6 +2036,7 @@
         }
       });
 
+      tryRestoreDraft();
       render();
     })();
   </script>

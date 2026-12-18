@@ -1,6 +1,6 @@
 # Web Quiz JSON Schema & CLI Reference
 
-Reference contract for the zero-dependency web quiz UI (`assets/quiz-template.html`) and local CLI (`scripts/quiz_cli.py`) used by `active-recall-quizzer` for **Timed Mini-Mock** (`mini_mock`) and **Rapid Flashcards / SRS** (`flashcards`).
+Reference contract for the zero-dependency web quiz UI (`assets/quiz-template.html`) and local CLIs (`scripts/quiz_cli.mjs` for Node.js 18+ and `scripts/quiz_cli.py` for Python 3) used by `active-recall-quizzer` for **Timed Mini-Mock** (`mini_mock`) and **Rapid Flashcards / SRS** (`flashcards`).
 
 ---
 
@@ -125,9 +125,11 @@ Both `serve` (via `POST /submit` → `stdout` / `--output`) and the browser Copy
 | :--- | :--- | :--- |
 | `responses` | `array<object>` | One entry per question, in question order. |
 | `responses[].id` | `string` | Question `id`. |
+| `responses[].prompt` | `string` | Question prompt text from input JSON (so post-quiz reviews can quote the exact stem). |
+| `responses[].topic` | `string` | Optional sub-topic label from input JSON (omitted when unset). |
 | `responses[].answer` | `string` \| `null` | Selected option text (including `"I don't know / Chưa chắc"` if chosen), typed response text, or `null` if unanswered. |
 | `responses[].confidence` | `"sure"` \| `"guessed"` \| `null` | Confidence tag, or `null` when unselected or `allow_confidence: false`. |
-| `responses[].time_spent_ms` | `integer` (≥ 0) | Accumulated active time spent on this question in milliseconds. |
+| `responses[].time_spent_ms` | `integer` (≥ 0) | Accumulated active (unpaused) time spent on this question in milliseconds. |
 
 ```json
 {
@@ -138,6 +140,8 @@ Both `serve` (via `POST /submit` → `stdout` / `--output`) and the browser Copy
   "responses": [
     {
       "id": "q1",
+      "prompt": "Which response header tells shared proxies not to serve a cached copy without revalidation?",
+      "topic": "HTTP Caching",
       "answer": "Cache-Control: no-cache",
       "confidence": "sure",
       "time_spent_ms": 28400
@@ -152,8 +156,10 @@ Both `serve` (via `POST /submit` → `stdout` / `--output`) and the browser Copy
 | :--- | :--- | :--- |
 | `ratings` | `array<object>` | One entry per card, in card order. |
 | `ratings[].id` | `string` | Card `id`. |
+| `ratings[].front` | `string` | Card front prompt from input JSON. |
+| `ratings[].topic` | `string` | Optional sub-topic label from input JSON (omitted when unset). |
 | `ratings[].rating` | `"again"` \| `"hard"` \| `"good"` \| `"easy"` | Learner self-rating used for Leitner scheduling (`1d`, `3d`, `7d → 14d`, `30d`). |
-| `ratings[].time_spent_ms` | `integer` (≥ 0) | Accumulated time spent on this card in milliseconds. |
+| `ratings[].time_spent_ms` | `integer` (≥ 0) | Accumulated active (unpaused) time spent on this card in milliseconds. |
 
 ```json
 {
@@ -164,6 +170,8 @@ Both `serve` (via `POST /submit` → `stdout` / `--output`) and the browser Copy
   "ratings": [
     {
       "id": "c1",
+      "front": "Difference between Cache-Control: no-cache and no-store?",
+      "topic": "HTTP Caching",
       "rating": "good",
       "time_spent_ms": 19200
     }
@@ -173,41 +181,50 @@ Both `serve` (via `POST /submit` → `stdout` / `--output`) and the browser Copy
 
 ---
 
-## 3. CLI Usage (`skills/active-recall-quizzer/scripts/quiz_cli.py`)
+## 3. CLI Usage (`<skill-dir>/scripts/quiz_cli.mjs` or `quiz_cli.py`)
 
-Requires Python 3 standard library only (zero external dependencies).
+Both CLIs share identical flags, validation, and exit codes with zero external dependencies:
+- **Node.js (18+):** `node <skill-dir>/scripts/quiz_cli.mjs ...` (built-in modules only; zero `npm` packages).
+- **Python 3:** `python3 <skill-dir>/scripts/quiz_cli.py ...` or `python <skill-dir>/scripts/quiz_cli.py ...` (stdlib only; zero `pip` packages).
+
+### Path & Temp File Hygiene
+
+- **Resolve `<skill-dir>` dynamically** from the directory where this skill is installed (for example `.agents/skills/active-recall-quizzer` or `~/.gemini/config/skills/active-recall-quizzer`), rather than assuming a repo-local `skills/active-recall-quizzer/` path.
+- **Keep the learner's study repo clean:** write transient `quiz.json`, `result.json`, and `quiz.html` files to the Agent scratch directory or OS temp directory (e.g., `$TMPDIR/active-recall-quizzer/` or `%TEMP%\active-recall-quizzer\`).
 
 ### `serve` — Live Loopback Callback (Primary)
 
 ```bash
-python skills/active-recall-quizzer/scripts/quiz_cli.py serve \
-  --input quiz.json \
-  [--output result.json] \
+node <skill-dir>/scripts/quiz_cli.mjs serve \
+  --input <tmp>/quiz.json \
+  [--output <tmp>/result.json] \
   [--port 0] \
   [--timeout 1800] \
   [--no-open]
+# Equivalent Python 3 invocation:
+python3 <skill-dir>/scripts/quiz_cli.py serve --input <tmp>/quiz.json [--output <tmp>/result.json]
 ```
 
 - Validates `quiz.json` and binds strictly to `127.0.0.1` (ephemeral port when `--port 0`).
 - Embeds a random per-session token; `POST /submit` must supply it via `X-Session-Token` (or body `token`), otherwise returns `403`.
 - Writes server URL and diagnostics exclusively to `stderr`.
-- On valid submission: optionally writes `--output`, prints pure result JSON to `stdout`, and exits `0`.
+- On valid submission: optionally writes `--output`, flushes HTTP `200`, prints pure result JSON to `stdout`, and exits `0`.
 - Exits `1` on invalid arguments/input schema, and `2` on `--timeout` expiry.
 
 ### `build` — Standalone Offline HTML
 
 ```bash
-python skills/active-recall-quizzer/scripts/quiz_cli.py build \
-  --input quiz.json \
-  --output quiz.html \
+node <skill-dir>/scripts/quiz_cli.mjs build \
+  --input <tmp>/quiz.json \
+  --output <tmp>/quiz.html \
   [--open]
 ```
 
 - Validates `quiz.json` and writes a self-contained static HTML file (`submitMode: "offline"`).
-- Submitting transitions directly to the **Copy Result JSON / Download `result.json`** panel without a running server.
+- Confirmed submission transitions directly to the **Copy Result JSON / Download `quiz-result-<session_id>.json`** panel without a running server.
 
-### Sandbox & Timeout Guidance
+### Sandbox, Autosave & Pause Guidance
 
-- **Sandboxed agent terminals:** If the AI Agent runs inside a network/localhost-isolated sandbox where the user's host browser cannot reach `127.0.0.1:<port>`, run `serve` outside the sandbox (with user approval) or use `build` to emit an offline HTML file.
-- **Long sessions & timeouts:** `serve` defaults to `--timeout 1800` (30 minutes). Pass `--output result.json` so results are persisted immediately upon submission. For untimed or multi-sitting sessions, prefer `build`.
-- **Automatic browser fallback:** If `POST /submit` fails (timeout, early exit, or blocked localhost), the browser preserves all answers/ratings and automatically displays **Copy Result JSON** and **Download `result.json`** so no learner effort is lost.
+- **Sandboxed agent terminals (Windows / network-isolated):** If the host browser cannot connect to `127.0.0.1:<port>` inside the Agent sandbox, decide upfront: either request unsandboxed execution (`BypassSandbox: true` / host approval) specifically for `serve`, or run `build` inside the sandbox to emit `<tmp>/quiz.html` for offline Copy/Download handoff.
+- **Draft autosave & Pause/Resume:** Active progress is autosaved per `session_id` in browser `localStorage` (`active-recall-quizzer:draft:v1:<session_id>`), survives accidental reloads/timeouts, and clears only after confirmed `POST /submit` success. Clicking **Pause** freezes both session and per-item timers and hides the prompt until resumed.
+- **Confirmation guard & fallback:** Manual submit opens a **Review & Confirm** modal (highlighting unanswered items) to prevent accidental one-shot exits. If `POST /submit` fails, the draft is preserved and the Fallback panel offers one-click compact **Copy Result JSON** and **Download `quiz-result-<session_id>.json`**.

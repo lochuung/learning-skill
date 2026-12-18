@@ -265,8 +265,10 @@ def _make_handler(
             self.send_header("Content-Type", content_type)
             self.send_header("Content-Length", str(len(body)))
             self.send_header("Cache-Control", "no-store")
+            self.send_header("Connection", "close")
             self.end_headers()
             self.wfile.write(body)
+            self.wfile.flush()
 
         def _send_json(self, status: HTTPStatus, obj: dict[str, Any]) -> None:
             body = json.dumps(obj, ensure_ascii=False).encode("utf-8")
@@ -324,9 +326,9 @@ def _make_handler(
                 if output_path is not None:
                     _write_json_file(output_path, result)
                 state["result"] = result
-                submitted_event.set()
 
             self._send_json(HTTPStatus.OK, {"status": "ok"})
+            submitted_event.set()
 
     return QuizHandler
 

@@ -168,6 +168,10 @@ class TestHtmlRenderingAndTemplate(unittest.TestCase):
         self.assertEqual(html.count(quiz_cli.PLACEHOLDER), 1)
         self.assertIn("beforeunload", html)
         self.assertIn("prefers-color-scheme", html)
+        self.assertIn("localStorage", html)
+        self.assertIn("isPaused", html)
+        self.assertIn("confirmOpen", html)
+        self.assertIn("quiz-result-", html)
         self.assertNotRegex(html, r'<script[^>]+src=')
         self.assertNotRegex(html, r'<link[^>]+href=')
 
@@ -278,7 +282,14 @@ class TestCliCommands(unittest.TestCase):
                     "submitted_at": "2026-12-14T12:00:00Z",
                     "total_time_ms": 12000,
                     "responses": [
-                        {"id": "q1", "answer": "403", "confidence": "sure", "time_spent_ms": 4000}
+                        {
+                            "id": "q1",
+                            "prompt": "Which status code means Forbidden?",
+                            "topic": "HTTP",
+                            "answer": "403",
+                            "confidence": "sure",
+                            "time_spent_ms": 4000,
+                        }
                     ],
                 }
                 body_bytes = json.dumps(payload).encode("utf-8")
